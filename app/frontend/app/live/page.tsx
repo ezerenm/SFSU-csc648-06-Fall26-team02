@@ -651,7 +651,7 @@ export default function LivePage() {
 
                               <span className="text-purple-200">
 
-                                Samples {captureCounts.samples} · Attempts {shownCounts.attempts} · Failures {shownCounts.failures}
+                                Samples {shownCounts.samples} · Attempts {shownCounts.attempts} · Failures {shownCounts.failures}
 
                               </span>
                               {/* Noah's run api */}
