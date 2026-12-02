@@ -8,6 +8,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { RouteRequest, RouteResponse } from "@/lib/spatial/contracts";
 // the api data shapes
 
+import { ACTIVE_MAP } from "@/lib/spatial/activeMap";
+// which scanned room to show (SEIC 210 for Demo Day)
+
 import { ARRIVED_M, distance, pickStartNode, routePolyline, type Xz } from "@/lib/spatial/liveRoute";
 // arrival distance, the meters between points, and turning a route into a line
 
@@ -60,9 +63,8 @@ import { phoneDotsFor } from "@/lib/spatial/phoneDots";
 
 // SETTINGS -------------------------------------------------------------------
 
-const MAP_VERSION_ID = "b2000000-0000-4000-8000-000000000001";
-// HSS 349 map version
-// hardcoded
+const MAP_VERSION_ID = ACTIVE_MAP.mapVersionId;
+// the room set in lib/spatial/activeMap.ts
 
 const AUTO = "auto";
 // My Current Location option on the start list
