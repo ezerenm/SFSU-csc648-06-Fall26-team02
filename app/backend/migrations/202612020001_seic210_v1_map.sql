@@ -12,7 +12,7 @@
 -- Pilot-test stops (Dec 1 feedback): 6 test points spread over the room, each with a graph
 -- node at the same spot. Paths bend around the tables (multi-point geometry) and keep at
 -- least 0.3 m from tables, chairs and walls; J1 is a plain junction where two paths meet.
--- Positions were picked on the scan about 1 m or more from walls, and the floor marks are
+-- Positions were picked on the scan away from walls and tables, and the floor marks are
 -- taped to these positions on Thu Dec 3 before any attempt. Because each mark is placed at the
 -- stored position, references are stored as verified (error is computed only for verified
 -- points, at insert time). If a mark has to move, update it and run the backfill at the end.
@@ -31,9 +31,9 @@ on conflict (map_version_id) do nothing;
 
 insert into public.graph_nodes (node_id, map_version_id, graph_revision, label, position) values
   ('c3000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,'TP1 Door','{"x_m":-3.40,"y_m":0,"z_m":-1.00}'),
-  ('c3000000-0000-4000-8000-000000000002','c2000000-0000-4000-8000-000000000001',1,'TP2 Back middle','{"x_m":-0.80,"y_m":0,"z_m":3.70}'),
-  ('c3000000-0000-4000-8000-000000000003','c2000000-0000-4000-8000-000000000001',1,'TP3 Back left','{"x_m":1.30,"y_m":0,"z_m":7.10}'),
-  ('c3000000-0000-4000-8000-000000000004','c2000000-0000-4000-8000-000000000001',1,'TP4 Front left','{"x_m":5.10,"y_m":0,"z_m":4.50}'),
+  ('c3000000-0000-4000-8000-000000000002','c2000000-0000-4000-8000-000000000001',1,'TP2 Back middle','{"x_m":-1.45,"y_m":0,"z_m":3.70}'),
+  ('c3000000-0000-4000-8000-000000000003','c2000000-0000-4000-8000-000000000001',1,'TP3 Back left','{"x_m":0.70,"y_m":0,"z_m":7.10}'),
+  ('c3000000-0000-4000-8000-000000000004','c2000000-0000-4000-8000-000000000001',1,'TP4 Front left','{"x_m":5.45,"y_m":0,"z_m":4.50}'),
   ('c3000000-0000-4000-8000-000000000005','c2000000-0000-4000-8000-000000000001',1,'TP5 Front right','{"x_m":3.90,"y_m":0,"z_m":-2.00}'),
   ('c3000000-0000-4000-8000-000000000006','c2000000-0000-4000-8000-000000000001',1,'TP6 Center','{"x_m":1.30,"y_m":0,"z_m":1.90}'),
   ('c3000000-0000-4000-8000-000000000007','c2000000-0000-4000-8000-000000000001',1,'J1 Back aisle junction','{"x_m":-1.85,"y_m":0,"z_m":1.80}')
@@ -50,28 +50,28 @@ insert into public.path_segments
    'bidirectional',3.200,'[{"x_m":-3.40,"y_m":0,"z_m":-1.00},{"x_m":-1.85,"y_m":0,"z_m":1.80}]','open','allowed',1,now()),
   ('c4000000-0000-4000-8000-000000000002','c2000000-0000-4000-8000-000000000001',1,'J1 to TP2',
    'c3000000-0000-4000-8000-000000000007','c3000000-0000-4000-8000-000000000002',
-   'bidirectional',2.171,'[{"x_m":-1.85,"y_m":0,"z_m":1.80},{"x_m":-0.80,"y_m":0,"z_m":3.70}]','open','allowed',1,now()),
+   'bidirectional',1.942,'[{"x_m":-1.85,"y_m":0,"z_m":1.80},{"x_m":-1.45,"y_m":0,"z_m":3.70}]','open','allowed',1,now()),
   ('c4000000-0000-4000-8000-000000000003','c2000000-0000-4000-8000-000000000001',1,'J1 to TP6',
    'c3000000-0000-4000-8000-000000000007','c3000000-0000-4000-8000-000000000006',
    'bidirectional',3.152,'[{"x_m":-1.85,"y_m":0,"z_m":1.80},{"x_m":1.30,"y_m":0,"z_m":1.90}]','open','allowed',1,now()),
   ('c4000000-0000-4000-8000-000000000004','c2000000-0000-4000-8000-000000000001',1,'TP2 to TP3',
    'c3000000-0000-4000-8000-000000000002','c3000000-0000-4000-8000-000000000003',
-   'bidirectional',4.071,'[{"x_m":-0.80,"y_m":0,"z_m":3.70},{"x_m":0.90,"y_m":0,"z_m":6.90},{"x_m":1.30,"y_m":0,"z_m":7.10}]','open','allowed',1,now()),
+   'bidirectional',4.023,'[{"x_m":-1.45,"y_m":0,"z_m":3.70},{"x_m":0.70,"y_m":0,"z_m":7.10}]','open','allowed',1,now()),
   ('c4000000-0000-4000-8000-000000000005','c2000000-0000-4000-8000-000000000001',1,'TP3 to TP4',
    'c3000000-0000-4000-8000-000000000003','c3000000-0000-4000-8000-000000000004',
-   'bidirectional',4.735,'[{"x_m":1.30,"y_m":0,"z_m":7.10},{"x_m":2.80,"y_m":0,"z_m":6.70},{"x_m":5.10,"y_m":0,"z_m":4.50}]','open','allowed',1,now()),
+   'bidirectional',5.594,'[{"x_m":0.70,"y_m":0,"z_m":7.10},{"x_m":2.75,"y_m":0,"z_m":6.75},{"x_m":5.45,"y_m":0,"z_m":4.50}]','open','allowed',1,now()),
   ('c4000000-0000-4000-8000-000000000006','c2000000-0000-4000-8000-000000000001',1,'TP4 to TP5',
    'c3000000-0000-4000-8000-000000000004','c3000000-0000-4000-8000-000000000005',
-   'bidirectional',6.743,'[{"x_m":5.10,"y_m":0,"z_m":4.50},{"x_m":4.60,"y_m":0,"z_m":-1.00},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now()),
+   'bidirectional',6.762,'[{"x_m":5.45,"y_m":0,"z_m":4.50},{"x_m":4.50,"y_m":0,"z_m":-1.10},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now()),
   ('c4000000-0000-4000-8000-000000000007','c2000000-0000-4000-8000-000000000001',1,'TP6 to TP5',
    'c3000000-0000-4000-8000-000000000006','c3000000-0000-4000-8000-000000000005',
-   'bidirectional',5.340,'[{"x_m":1.30,"y_m":0,"z_m":1.90},{"x_m":3.40,"y_m":0,"z_m":0.80},{"x_m":3.30,"y_m":0,"z_m":-1.00},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now()),
+   'bidirectional',5.225,'[{"x_m":1.30,"y_m":0,"z_m":1.90},{"x_m":3.25,"y_m":0,"z_m":0.85},{"x_m":3.35,"y_m":0,"z_m":0.55},{"x_m":3.40,"y_m":0,"z_m":-1.20},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now()),
   ('c4000000-0000-4000-8000-000000000008','c2000000-0000-4000-8000-000000000001',1,'TP6 to TP4',
    'c3000000-0000-4000-8000-000000000006','c3000000-0000-4000-8000-000000000004',
-   'bidirectional',5.805,'[{"x_m":1.30,"y_m":0,"z_m":1.90},{"x_m":3.60,"y_m":0,"z_m":5.30},{"x_m":5.10,"y_m":0,"z_m":4.50}]','open','allowed',1,now()),
+   'bidirectional',6.130,'[{"x_m":1.30,"y_m":0,"z_m":1.90},{"x_m":3.60,"y_m":0,"z_m":1.25},{"x_m":5.45,"y_m":0,"z_m":4.50}]','open','allowed',1,now()),
   ('c4000000-0000-4000-8000-000000000009','c2000000-0000-4000-8000-000000000001',1,'TP1 to TP5',
    'c3000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000005',
-   'bidirectional',7.906,'[{"x_m":-3.40,"y_m":0,"z_m":-1.00},{"x_m":-2.30,"y_m":0,"z_m":-1.80},{"x_m":2.45,"y_m":0,"z_m":-2.85},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now())
+   'bidirectional',7.910,'[{"x_m":-3.40,"y_m":0,"z_m":-1.00},{"x_m":-2.25,"y_m":0,"z_m":-1.80},{"x_m":2.55,"y_m":0,"z_m":-2.85},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now())
 on conflict (segment_id) do nothing;
 
 insert into public.destinations
@@ -92,9 +92,9 @@ on conflict (destination_id) do nothing;
 
 -- Test points at the robot's stops. Tape on Dec 3 (first check: back wall to front wall = 9.90 m):
 --   TP1 Door: 1.21 m from the door wall, 1.51 m from the back wall
---   TP2 Back middle: 2.90 m from the back wall, 5.16 m from the window wall
---   TP3 Back left: 1.17 m from the window wall, 4.00 m straight from the TP2 mark
---   TP4 Front left: 1.14 m from the window wall, 1.50 m from the front wall
+--   TP2 Back middle: 2.27 m from the back wall, 5.53 m from the window wall
+--   TP3 Back left: 1.51 m from the window wall, 4.02 m straight from the TP2 mark
+--   TP4 Front left: 0.94 m from the window wall, 1.16 m from the front wall
 --   TP5 Front right: 1.02 m from the front wall, 4.69 m straight from the TP6 mark
 --   TP6 Center: 4.52 m from the front wall, 5.44 m from the window wall
 insert into public.test_points
@@ -104,11 +104,11 @@ values
   ('c6000000-0000-4000-8000-000000000001', 'c2000000-0000-4000-8000-000000000001', 'TP1 Door', 'evaluation',
    '{"x_m":-3.40,"y_m":0,"z_m":-1.00}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
   ('c6000000-0000-4000-8000-000000000002', 'c2000000-0000-4000-8000-000000000001', 'TP2 Back middle', 'evaluation',
-   '{"x_m":-0.80,"y_m":0,"z_m":3.70}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
+   '{"x_m":-1.45,"y_m":0,"z_m":3.70}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
   ('c6000000-0000-4000-8000-000000000003', 'c2000000-0000-4000-8000-000000000001', 'TP3 Back left', 'evaluation',
-   '{"x_m":1.30,"y_m":0,"z_m":7.10}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
+   '{"x_m":0.70,"y_m":0,"z_m":7.10}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
   ('c6000000-0000-4000-8000-000000000004', 'c2000000-0000-4000-8000-000000000001', 'TP4 Front left', 'evaluation',
-   '{"x_m":5.10,"y_m":0,"z_m":4.50}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
+   '{"x_m":5.45,"y_m":0,"z_m":4.50}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
   ('c6000000-0000-4000-8000-000000000005', 'c2000000-0000-4000-8000-000000000001', 'TP5 Front right', 'evaluation',
    '{"x_m":3.90,"y_m":0,"z_m":-2.00}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
   ('c6000000-0000-4000-8000-000000000006', 'c2000000-0000-4000-8000-000000000001', 'TP6 Center', 'evaluation',
