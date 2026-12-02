@@ -56,6 +56,12 @@ import RoutePlanner from "@/components/viewer/RoutePlanner";
 import { phoneDotsFor } from "@/lib/spatial/phoneDots";
 // turns the live phones into 3d dots
 
+import { supabaseBrowser } from "@/lib/spatial/supabaseBrowser";
+// R11.1 who is signed in on this browser
+
+import { runProblemMessage } from "@/lib/spatial/runMessages";
+// R11.1 messages for when Starting or Stopping a run fails
+
 // IMPORTS end ----------------------------------------------------------------
 
 // SETTINGS -------------------------------------------------------------------
@@ -120,6 +126,17 @@ export default function LivePage() {
 
   const [lastCountedSampleId, setLastCountedSampleId] = useState<string | null>(null);
   // R12.3 the last counts we sent to the server, so we dont send the same ones again
+
+  const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  // R11.1 the run id from /api/runs
+  // its null when no run is saved
+
+  const [runProblemText, setRunProblemText] = useState<string | null>(null);
+  // R11.1 why Start and Stop failed
+
+  const [databaseCounts, setDatabaseCounts] = useState<CaptureCounts | null>(null);
+  // R11.1 the counts the database has for this current run
+  // it is null until the first answer
 
   const { phones, nowMs, liveError } = useLivePhones(MAP_VERSION_ID);
   // each phones newest message
@@ -410,25 +427,132 @@ export default function LivePage() {
 
   }
 
-  function toggleRun() {
+  async function toggleRun() {
+    // R11.1 Start and Stop run now save a real run through /api/runs
 
-    // TODO: noahs run api
+    setRunProblemText(null);
+    // clear the old message
 
-    if (runIsActive) {  
+    const sessionAnswer = await supabaseBrowser.auth.getSession();
+    // asks supabase who is signed in on this browser
+
+    const signedInSession = sessionAnswer.data.session;
+    // null when nobody is signed in
+
+    if (signedInSession === null) {
+
+      setRunProblemText(runProblemMessage(runIsActive ? "stop" : "start", 401, undefined));
+
+      return;
+      // the runs api needs a signed in dev, operator, or administrator
+
+    }
+
+    const runHeaders = { "Content-Type": "application/json", Authorization: "Bearer " + signedInSession.access_token };
+    // the same two headers for start and stop
+
+    if (runIsActive) {
+      // stop
+
+      if (activeRunId !== null) {
+
+        const stopResponse = await fetch("/api/runs", { method: "PATCH", headers: runHeaders, body: JSON.stringify({ run_id: activeRunId, action: "stop" }) });
+        // tells the server the run has ended
+
+        if (!stopResponse.ok) {
+
+          const stopAnswer = await stopResponse.json().catch(() => ({}));
+          // the server's reason
+          // or empty object if nothing was sent
+
+          setRunProblemText(runProblemMessage("stop", stopResponse.status, stopAnswer.reason));
+          // keep the run going on screen so the user can retry
+
+          return;
+
+        }
+      }
 
       setRunIsActive(false);
       // stop = the counts stay on the screen as a record of what was captured
 
-  } else {
+    } else {
+      // Start
 
-    setCaptureCounts(EMPTY_COUNTS);
-    setLastCountedSampleId(newestRobotSampleId);
-    setRunIsActive(true);
-    // restart fresh and skip the message that was already there
+      if (robotPhone === null) {
 
-    
+        setRunProblemText("No simulated robot phone is sending yet.");
+
+        return;
+        // a run belongs to one phone, so we need the robot phone first
+
+      }
+
+      const startResponse = await fetch("/api/runs", { method: "POST", headers: runHeaders, body: JSON.stringify({ map_version_id: MAP_VERSION_ID, device_id: robotPhone.deviceId }) });
+      // asks the server to start a run for the robot phone
+
+      const startAnswer = await startResponse.json().catch(() => ({}));
+      // either { run_id } or { reason }
+
+      if (!startResponse.ok) {
+
+        setRunProblemText(runProblemMessage("start", startResponse.status, startAnswer.reason));
+        
+        return;
+        // 401 not signed in
+        // 403 wrong role
+        // 409 already running
+
+      }
+
+      setActiveRunId(startAnswer.run_id);
+      setDatabaseCounts(null);
+      setCaptureCounts(EMPTY_COUNTS);
+      setLastCountedSampleId(newestRobotSampleId);
+      setRunIsActive(true);
+      // restart fresh
+      // skip previous message
+    }
   }
-}
+  
+  useEffect(() => {
+    // R11.1 asks the database for this run's counts every 3 secs while the run is active
+
+    if (!runIsActive || activeRunId === null) {
+
+      return;
+      // no run, so there is nothing to ask
+
+    }
+
+    const countsTimer = setInterval(async () => {
+
+      const countsResponse = await fetch("/api/runs/counts?run_id=" + activeRunId);
+      // samples, attempts, and failures saved for this run
+
+      if (countsResponse.ok) {
+
+        setDatabaseCounts(await countsResponse.json());
+        // save them for the screen
+
+      }
+    }, 3000);
+
+    return () => clearInterval(countsTimer);
+    // stop asking when the run stops or the page closes
+
+  }, [runIsActive, activeRunId]);
+
+  let shownCounts = captureCounts;
+  // our own counting until the database answers
+
+  if (databaseCounts !== null) {
+
+    shownCounts = databaseCounts;
+    // the database counts when we have them
+
+  }
+
 
 
   // Live capture end -----------------
@@ -527,10 +651,13 @@ export default function LivePage() {
 
                               <span className="text-purple-200">
 
-                                Samples {captureCounts.samples} · Attempts {captureCounts.attempts} · Failures {captureCounts.failures}
+                                Samples {shownCounts.samples} · Attempts {shownCounts.attempts} · Failures {shownCounts.failures}
 
                               </span>
                               {/* Noah's run api */}
+
+                              {runProblemText && <span role="alert" className="font-medium text-red-300">{runProblemText}</span>}
+                              {/* R11.1, why Start or Stop failed */}
 
                           </div>
 
