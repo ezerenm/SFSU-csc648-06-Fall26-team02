@@ -1,4 +1,4 @@
--- SEIC 210 v1: map version, robot loop and test points for the M5 Demo Day room.
+-- SEIC 210 v1: map version, robot paths and test points for the M5 Demo Day room.
 -- Scan "SEIC210v1" captured Dec 1, 2026 (Scaniverse / Niantic). The web GLB is in the same
 -- frame as the VPS map, like HSS 349 v3: right-handed, y up, meters, world z = -unity z,
 -- node y = 0 (the viewer adds FLOOR_Y = -1.36 for this map).
@@ -7,13 +7,15 @@
 -- site would lock the operator page and the Go to button until roles were copied. HSS 349
 -- data is untouched; the web app picks the map through lib/spatial/activeMap.ts.
 --
--- Pilot-test loop (Dec 1 feedback): TP1 to TP5 are the robot's stops, so each test point
--- has a graph node at the same spot and the 5 robot paths form one loop.
--- Positions were picked on the scan about 1 m from walls and clear of tables, and the floor
--- marks are taped to these positions on Thu Dec 3 before any attempt. Because the mark is
--- placed at the stored position, the references are stored as verified (error is computed
--- only for verified points, at insert time). If a mark has to move, update its position and
--- re-run the error backfill at the end of this file.
+-- Room (as the class sees it): colourful back wall, front wall opposite it, door wall with
+-- the only door near the back, window wall opposite the door wall.
+-- Pilot-test stops (Dec 1 feedback): 6 test points spread over the room, each with a graph
+-- node at the same spot. Paths bend around the tables (multi-point geometry) and keep at
+-- least 0.3 m from tables and chairs; J1 is a plain junction where two paths meet.
+-- Positions were picked on the scan about 1 m or more from walls, and the floor marks are
+-- taped to these positions on Thu Dec 3 before any attempt. Because each mark is placed at the
+-- stored position, references are stored as verified (error is computed only for verified
+-- points, at insert time). If a mark has to move, update it and run the backfill at the end.
 --
 -- Run once in the Supabase SQL editor. Safe to re-run.
 begin;
@@ -28,68 +30,85 @@ values
 on conflict (map_version_id) do nothing;
 
 insert into public.graph_nodes (node_id, map_version_id, graph_revision, label, position) values
-  ('c3000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,'TP1 Near door','{"x_m":1.50,"y_m":0,"z_m":7.45}'),
-  ('c3000000-0000-4000-8000-000000000002','c2000000-0000-4000-8000-000000000001',1,'TP2 Far corner','{"x_m":4.95,"y_m":0,"z_m":4.75}'),
-  ('c3000000-0000-4000-8000-000000000003','c2000000-0000-4000-8000-000000000001',1,'TP3 Side aisle','{"x_m":4.40,"y_m":0,"z_m":1.15}'),
-  ('c3000000-0000-4000-8000-000000000004','c2000000-0000-4000-8000-000000000001',1,'TP4 Middle aisle','{"x_m":1.40,"y_m":0,"z_m":1.70}'),
-  ('c3000000-0000-4000-8000-000000000005','c2000000-0000-4000-8000-000000000001',1,'TP5 Left side','{"x_m":-2.30,"y_m":0,"z_m":3.30}')
+  ('c3000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,'TP1 Door','{"x_m":-3.40,"y_m":0,"z_m":-1.00}'),
+  ('c3000000-0000-4000-8000-000000000002','c2000000-0000-4000-8000-000000000001',1,'TP2 Back middle','{"x_m":-0.80,"y_m":0,"z_m":3.70}'),
+  ('c3000000-0000-4000-8000-000000000003','c2000000-0000-4000-8000-000000000001',1,'TP3 Back left','{"x_m":1.30,"y_m":0,"z_m":7.10}'),
+  ('c3000000-0000-4000-8000-000000000004','c2000000-0000-4000-8000-000000000001',1,'TP4 Front left','{"x_m":5.10,"y_m":0,"z_m":4.50}'),
+  ('c3000000-0000-4000-8000-000000000005','c2000000-0000-4000-8000-000000000001',1,'TP5 Front right','{"x_m":3.90,"y_m":0,"z_m":-2.00}'),
+  ('c3000000-0000-4000-8000-000000000006','c2000000-0000-4000-8000-000000000001',1,'TP6 Center','{"x_m":1.30,"y_m":0,"z_m":1.90}'),
+  ('c3000000-0000-4000-8000-000000000007','c2000000-0000-4000-8000-000000000001',1,'J1 Back aisle junction','{"x_m":-1.85,"y_m":0,"z_m":1.80}')
 on conflict (node_id) do nothing;
 
--- One loop: TP1, TP2, TP3, TP4, TP5, back to TP1. All open and robot-allowed.
+-- Paths: TP1 to J1 to TP2 to TP3 to TP4 to TP5 around the room, TP6 in the middle links
+-- J1, TP5 and TP4. All open and robot-allowed.
 insert into public.path_segments
   (segment_id, map_version_id, graph_revision, label, start_node_id, end_node_id,
    direction, distance_m, geometry, availability, robot_access, last_state_revision, updated_at) values
-  ('c4000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,'TP1 to TP2',
-   'c3000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000002',
-   'bidirectional',4.381,'[{"x_m":1.50,"y_m":0,"z_m":7.45},{"x_m":4.95,"y_m":0,"z_m":4.75}]','open','allowed',1,now()),
-  ('c4000000-0000-4000-8000-000000000002','c2000000-0000-4000-8000-000000000001',1,'TP2 to TP3',
+  ('c4000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,'TP1 to J1',
+   'c3000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000007',
+   'bidirectional',3.200,'[{"x_m":-3.40,"y_m":0,"z_m":-1.00},{"x_m":-1.85,"y_m":0,"z_m":1.80}]','open','allowed',1,now()),
+  ('c4000000-0000-4000-8000-000000000002','c2000000-0000-4000-8000-000000000001',1,'J1 to TP2',
+   'c3000000-0000-4000-8000-000000000007','c3000000-0000-4000-8000-000000000002',
+   'bidirectional',2.171,'[{"x_m":-1.85,"y_m":0,"z_m":1.80},{"x_m":-0.80,"y_m":0,"z_m":3.70}]','open','allowed',1,now()),
+  ('c4000000-0000-4000-8000-000000000003','c2000000-0000-4000-8000-000000000001',1,'J1 to TP6',
+   'c3000000-0000-4000-8000-000000000007','c3000000-0000-4000-8000-000000000006',
+   'bidirectional',3.152,'[{"x_m":-1.85,"y_m":0,"z_m":1.80},{"x_m":1.30,"y_m":0,"z_m":1.90}]','open','allowed',1,now()),
+  ('c4000000-0000-4000-8000-000000000004','c2000000-0000-4000-8000-000000000001',1,'TP2 to TP3',
    'c3000000-0000-4000-8000-000000000002','c3000000-0000-4000-8000-000000000003',
-   'bidirectional',3.642,'[{"x_m":4.95,"y_m":0,"z_m":4.75},{"x_m":4.40,"y_m":0,"z_m":1.15}]','open','allowed',1,now()),
-  ('c4000000-0000-4000-8000-000000000003','c2000000-0000-4000-8000-000000000001',1,'TP3 to TP4',
+   'bidirectional',4.071,'[{"x_m":-0.80,"y_m":0,"z_m":3.70},{"x_m":0.90,"y_m":0,"z_m":6.90},{"x_m":1.30,"y_m":0,"z_m":7.10}]','open','allowed',1,now()),
+  ('c4000000-0000-4000-8000-000000000005','c2000000-0000-4000-8000-000000000001',1,'TP3 to TP4',
    'c3000000-0000-4000-8000-000000000003','c3000000-0000-4000-8000-000000000004',
-   'bidirectional',3.050,'[{"x_m":4.40,"y_m":0,"z_m":1.15},{"x_m":1.40,"y_m":0,"z_m":1.70}]','open','allowed',1,now()),
-  ('c4000000-0000-4000-8000-000000000004','c2000000-0000-4000-8000-000000000001',1,'TP4 to TP5',
+   'bidirectional',4.735,'[{"x_m":1.30,"y_m":0,"z_m":7.10},{"x_m":2.80,"y_m":0,"z_m":6.70},{"x_m":5.10,"y_m":0,"z_m":4.50}]','open','allowed',1,now()),
+  ('c4000000-0000-4000-8000-000000000006','c2000000-0000-4000-8000-000000000001',1,'TP4 to TP5',
    'c3000000-0000-4000-8000-000000000004','c3000000-0000-4000-8000-000000000005',
-   'bidirectional',4.031,'[{"x_m":1.40,"y_m":0,"z_m":1.70},{"x_m":-2.30,"y_m":0,"z_m":3.30}]','open','allowed',1,now()),
-  ('c4000000-0000-4000-8000-000000000005','c2000000-0000-4000-8000-000000000001',1,'TP5 to TP1',
-   'c3000000-0000-4000-8000-000000000005','c3000000-0000-4000-8000-000000000001',
-   'bidirectional',5.627,'[{"x_m":-2.30,"y_m":0,"z_m":3.30},{"x_m":1.50,"y_m":0,"z_m":7.45}]','open','allowed',1,now())
+   'bidirectional',6.743,'[{"x_m":5.10,"y_m":0,"z_m":4.50},{"x_m":4.60,"y_m":0,"z_m":-1.00},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now()),
+  ('c4000000-0000-4000-8000-000000000007','c2000000-0000-4000-8000-000000000001',1,'TP6 to TP5',
+   'c3000000-0000-4000-8000-000000000006','c3000000-0000-4000-8000-000000000005',
+   'bidirectional',5.340,'[{"x_m":1.30,"y_m":0,"z_m":1.90},{"x_m":3.40,"y_m":0,"z_m":0.80},{"x_m":3.30,"y_m":0,"z_m":-1.00},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now()),
+  ('c4000000-0000-4000-8000-000000000008','c2000000-0000-4000-8000-000000000001',1,'TP6 to TP4',
+   'c3000000-0000-4000-8000-000000000006','c3000000-0000-4000-8000-000000000004',
+   'bidirectional',5.805,'[{"x_m":1.30,"y_m":0,"z_m":1.90},{"x_m":3.60,"y_m":0,"z_m":5.30},{"x_m":5.10,"y_m":0,"z_m":4.50}]','open','allowed',1,now())
 on conflict (segment_id) do nothing;
 
 insert into public.destinations
   (destination_id, site_id, map_version_id, graph_revision, node_id, name, description, is_active, updated_at) values
   ('c5000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,
-   'c3000000-0000-4000-8000-000000000001','TP1 Near door','Robot stop and test point TP1 in SEIC 210',true,now()),
+   'c3000000-0000-4000-8000-000000000001','TP1 Door','Robot stop and test point TP1 in SEIC 210',true,now()),
   ('c5000000-0000-4000-8000-000000000002','b1000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,
-   'c3000000-0000-4000-8000-000000000002','TP2 Far corner','Robot stop and test point TP2 in SEIC 210',true,now()),
+   'c3000000-0000-4000-8000-000000000002','TP2 Back middle','Robot stop and test point TP2 in SEIC 210',true,now()),
   ('c5000000-0000-4000-8000-000000000003','b1000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,
-   'c3000000-0000-4000-8000-000000000003','TP3 Side aisle','Robot stop and test point TP3 in SEIC 210',true,now()),
+   'c3000000-0000-4000-8000-000000000003','TP3 Back left','Robot stop and test point TP3 in SEIC 210',true,now()),
   ('c5000000-0000-4000-8000-000000000004','b1000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,
-   'c3000000-0000-4000-8000-000000000004','TP4 Middle aisle','Robot stop and test point TP4 in SEIC 210',true,now()),
+   'c3000000-0000-4000-8000-000000000004','TP4 Front left','Robot stop and test point TP4 in SEIC 210',true,now()),
   ('c5000000-0000-4000-8000-000000000005','b1000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,
-   'c3000000-0000-4000-8000-000000000005','TP5 Left side','Robot stop and test point TP5 in SEIC 210',true,now())
+   'c3000000-0000-4000-8000-000000000005','TP5 Front right','Robot stop and test point TP5 in SEIC 210',true,now()),
+  ('c5000000-0000-4000-8000-000000000006','b1000000-0000-4000-8000-000000000001','c2000000-0000-4000-8000-000000000001',1,
+   'c3000000-0000-4000-8000-000000000006','TP6 Center','Robot stop and test point TP6 in SEIC 210',true,now())
 on conflict (destination_id) do nothing;
 
--- Test points at the robot's stops. Tape from the walls on Dec 3 (walls as seen on the scan):
---   TP1 Near door: 0.77 m from the angled (door) wall, 4.23 m from the left wall
---   TP2 Far corner: 1.02 m from the angled wall, 1.71 m from the right wall
---   TP3 Side aisle: 1.33 m from the right wall, 4.48 m from the front wall
---   TP4 Middle aisle: 4.37 m from the right wall, 4.58 m from the front wall
---   TP5 Left side: 1.54 m from the left wall, 5.62 m from the front wall
+-- Test points at the robot's stops. Tape on Dec 3 (first check: back wall to front wall = 9.90 m):
+--   TP1 Door: 1.21 m from the door wall, 1.51 m from the back wall
+--   TP2 Back middle: 2.90 m from the back wall, 5.16 m from the window wall
+--   TP3 Back left: 1.17 m from the window wall, 4.00 m straight from the TP2 mark
+--   TP4 Front left: 1.14 m from the window wall, 1.50 m from the front wall
+--   TP5 Front right: 1.02 m from the front wall, 4.69 m straight from the TP6 mark
+--   TP6 Center: 4.52 m from the front wall, 5.44 m from the window wall
 insert into public.test_points
   (test_point_id, map_version_id, label, purpose, reference_position, reference_method,
    reference_uncertainty_m, reference_is_verified, is_synthetic)
 values
-  ('c6000000-0000-4000-8000-000000000001', 'c2000000-0000-4000-8000-000000000001', 'TP1 Near door', 'evaluation',
-   '{"x_m":1.50,"y_m":0,"z_m":7.45}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position from two walls on Dec 3, 2026', 0.15, true, false),
-  ('c6000000-0000-4000-8000-000000000002', 'c2000000-0000-4000-8000-000000000001', 'TP2 Far corner', 'evaluation',
-   '{"x_m":4.95,"y_m":0,"z_m":4.75}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position from two walls on Dec 3, 2026', 0.15, true, false),
-  ('c6000000-0000-4000-8000-000000000003', 'c2000000-0000-4000-8000-000000000001', 'TP3 Side aisle', 'evaluation',
-   '{"x_m":4.40,"y_m":0,"z_m":1.15}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position from two walls on Dec 3, 2026', 0.15, true, false),
-  ('c6000000-0000-4000-8000-000000000004', 'c2000000-0000-4000-8000-000000000001', 'TP4 Middle aisle', 'evaluation',
-   '{"x_m":1.40,"y_m":0,"z_m":1.70}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position from two walls on Dec 3, 2026', 0.15, true, false),
-  ('c6000000-0000-4000-8000-000000000005', 'c2000000-0000-4000-8000-000000000001', 'TP5 Left side', 'evaluation',
-   '{"x_m":-2.30,"y_m":0,"z_m":3.30}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position from two walls on Dec 3, 2026', 0.15, true, false)
+  ('c6000000-0000-4000-8000-000000000001', 'c2000000-0000-4000-8000-000000000001', 'TP1 Door', 'evaluation',
+   '{"x_m":-3.40,"y_m":0,"z_m":-1.00}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
+  ('c6000000-0000-4000-8000-000000000002', 'c2000000-0000-4000-8000-000000000001', 'TP2 Back middle', 'evaluation',
+   '{"x_m":-0.80,"y_m":0,"z_m":3.70}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
+  ('c6000000-0000-4000-8000-000000000003', 'c2000000-0000-4000-8000-000000000001', 'TP3 Back left', 'evaluation',
+   '{"x_m":1.30,"y_m":0,"z_m":7.10}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
+  ('c6000000-0000-4000-8000-000000000004', 'c2000000-0000-4000-8000-000000000001', 'TP4 Front left', 'evaluation',
+   '{"x_m":5.10,"y_m":0,"z_m":4.50}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
+  ('c6000000-0000-4000-8000-000000000005', 'c2000000-0000-4000-8000-000000000001', 'TP5 Front right', 'evaluation',
+   '{"x_m":3.90,"y_m":0,"z_m":-2.00}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false),
+  ('c6000000-0000-4000-8000-000000000006', 'c2000000-0000-4000-8000-000000000001', 'TP6 Center', 'evaluation',
+   '{"x_m":1.30,"y_m":0,"z_m":1.90}', 'Planned on the SEIC 210 v1 scan; floor mark taped to this position on Dec 3, 2026', 0.15, true, false)
 on conflict (map_version_id, label) do nothing;
 
 commit;
