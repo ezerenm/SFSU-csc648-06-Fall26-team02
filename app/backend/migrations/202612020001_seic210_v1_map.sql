@@ -11,7 +11,7 @@
 -- the only door near the back, window wall opposite the door wall.
 -- Pilot-test stops (Dec 1 feedback): 6 test points spread over the room, each with a graph
 -- node at the same spot. Paths bend around the tables (multi-point geometry) and keep at
--- least 0.3 m from tables and chairs; J1 is a plain junction where two paths meet.
+-- least 0.3 m from tables, chairs and walls; J1 is a plain junction where two paths meet.
 -- Positions were picked on the scan about 1 m or more from walls, and the floor marks are
 -- taped to these positions on Thu Dec 3 before any attempt. Because each mark is placed at the
 -- stored position, references are stored as verified (error is computed only for verified
@@ -39,8 +39,9 @@ insert into public.graph_nodes (node_id, map_version_id, graph_revision, label, 
   ('c3000000-0000-4000-8000-000000000007','c2000000-0000-4000-8000-000000000001',1,'J1 Back aisle junction','{"x_m":-1.85,"y_m":0,"z_m":1.80}')
 on conflict (node_id) do nothing;
 
--- Paths: TP1 to J1 to TP2 to TP3 to TP4 to TP5 around the room, TP6 in the middle links
--- J1, TP5 and TP4. All open and robot-allowed.
+-- Paths: TP1 to J1 to TP2 to TP3 to TP4 to TP5 and back to TP1 along the door wall aisle
+-- (about 0.9 m wide), so the room has a full loop; TP6 in the middle links J1, TP5 and TP4.
+-- All open and robot-allowed.
 insert into public.path_segments
   (segment_id, map_version_id, graph_revision, label, start_node_id, end_node_id,
    direction, distance_m, geometry, availability, robot_access, last_state_revision, updated_at) values
@@ -67,7 +68,10 @@ insert into public.path_segments
    'bidirectional',5.340,'[{"x_m":1.30,"y_m":0,"z_m":1.90},{"x_m":3.40,"y_m":0,"z_m":0.80},{"x_m":3.30,"y_m":0,"z_m":-1.00},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now()),
   ('c4000000-0000-4000-8000-000000000008','c2000000-0000-4000-8000-000000000001',1,'TP6 to TP4',
    'c3000000-0000-4000-8000-000000000006','c3000000-0000-4000-8000-000000000004',
-   'bidirectional',5.805,'[{"x_m":1.30,"y_m":0,"z_m":1.90},{"x_m":3.60,"y_m":0,"z_m":5.30},{"x_m":5.10,"y_m":0,"z_m":4.50}]','open','allowed',1,now())
+   'bidirectional',5.805,'[{"x_m":1.30,"y_m":0,"z_m":1.90},{"x_m":3.60,"y_m":0,"z_m":5.30},{"x_m":5.10,"y_m":0,"z_m":4.50}]','open','allowed',1,now()),
+  ('c4000000-0000-4000-8000-000000000009','c2000000-0000-4000-8000-000000000001',1,'TP1 to TP5',
+   'c3000000-0000-4000-8000-000000000001','c3000000-0000-4000-8000-000000000005',
+   'bidirectional',7.906,'[{"x_m":-3.40,"y_m":0,"z_m":-1.00},{"x_m":-2.30,"y_m":0,"z_m":-1.80},{"x_m":2.45,"y_m":0,"z_m":-2.85},{"x_m":3.90,"y_m":0,"z_m":-2.00}]','open','allowed',1,now())
 on conflict (segment_id) do nothing;
 
 insert into public.destinations
