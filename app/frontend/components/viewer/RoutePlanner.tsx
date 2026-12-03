@@ -62,9 +62,12 @@ type RoutePlannerProps = {
     capturingDeviceId?: string | null;
     // R12.3 phone capturing during a run from /live
 
+    robotOnly?: boolean;
+    // M5 robot only view from /live, hides the person option
+
 };
 
-export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDeviceId }: RoutePlannerProps) {
+export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDeviceId, robotOnly }: RoutePlannerProps) {
     // viewer screen is here
 
     // Memory -------------------------
@@ -79,8 +82,18 @@ export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDevi
     const [destinationChoice, setDestinationChoice] = useState('');
     // what the user picked, empty = use the first option
 
-    const [profile, setProfile] = useState<Profile>('human');
-    // picking human or robot
+    const [pickedProfile, setProfile] = useState<Profile>('human');
+    // which one the user picks
+
+    let profile: Profile = pickedProfile;
+    // the traveler we will use
+
+    if (robotOnly === true) {
+
+        profile = 'robot';
+        // robot only forces robot
+
+    }
 
     const [showSplat, setShowSplat] = useState(false);
     // false = mesh
@@ -319,11 +332,14 @@ export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDevi
                         <fieldset className="flex flex-col gap-1">
                             {/*groups both buttons together*/}
                             <legend className="mb-1 font-medium">Traveler</legend>
+                            {robotOnly !== true && (
                             <label className="flex items-center gap-2">
                                 <input type="radio" name="traveler" className="accent-yellow-400" checked={profile === 'human'} onChange={() => setProfile('human')} />
                                 {/*yellow when selected*/}
                                 Person
                             </label>
+                            )}
+                            {/* m5 no Person option in robot only */}
                             <label className="flex items-center gap-2">
                                 <input type="radio" name="traveler" className="accent-yellow-400" checked={profile === 'robot'} onChange={() => setProfile('robot')} />
                                 Robot

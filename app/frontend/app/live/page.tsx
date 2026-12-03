@@ -56,6 +56,9 @@ import { addSampleIfNew, EMPTY_COUNTS, getCaptureStatus, type CaptureCounts } fr
 import RoutePlanner from "@/components/viewer/RoutePlanner";
 // the existing 3d viewer with its route, used for the 3d tab
 
+import { isPhoneShownInView } from "@/lib/spatial/robotOnlyView";
+// m5 robot only view
+
 import { phoneDotsFor } from "@/lib/spatial/phoneDots";
 // turns the live phones into 3d dots
 
@@ -99,6 +102,9 @@ export default function LivePage() {
 
   const [viewMode, setViewMode] = useState<ViewMode>("3d");
   // 3d main view
+
+  const [robotOnlyIsOn, setRobotOnlyIsOn] = useState(false);
+  // m5 demo, it hides the person route and visitor phone
 
   const [destinationId, setDestinationId] = useState("");
   // the destination the user picked
@@ -601,6 +607,45 @@ export default function LivePage() {
 
   // Status chip text end -------------
 
+  // Robot only view ------------------
+
+  function toggleRobotOnly() {
+    // m5 the robot only button
+
+    if (robotOnlyIsOn) {
+
+      setRobotOnlyIsOn(false);
+      // back to normal view
+
+    } else {
+
+      setRobotOnlyIsOn(true);
+      // the robot only is on
+
+      setDestinationId("");
+      // clears the person destination so the person route goes away
+
+    }
+  }
+
+  let robotPhoneIdForView: string | null = null;
+  // which phone is the robot
+  // its null if there is none
+
+  if (robotPhone !== null) {
+
+    robotPhoneIdForView = robotPhone?.deviceId;
+
+  }
+
+  const shownPhoneDots = phoneDots.filter((onePhoneDot) => isPhoneShownInView(onePhoneDot.deviceId, robotOnlyIsOn, robotPhoneIdForView));
+  // phones for the 3d map
+
+  const shownPhoneList = listPhones(phones).filter((onePhoneState) => isPhoneShownInView(onePhoneState.deviceId, robotOnlyIsOn, robotPhoneIdForView));
+  // phones for the 2d map 
+
+  // Robot only view end --------------
+
   return (
 
     <div className="min-h-screen w-full bg-purple-950 text-white">
@@ -634,6 +679,12 @@ export default function LivePage() {
                               3D
                             </button>
                           </div>
+
+                          <button type="button" aria-pressed={robotOnlyIsOn} onClick={toggleRobotOnly}
+                              className={"rounded-md border border-white/20 px-3 py-1.5 text-sm " + (robotOnlyIsOn ? "bg-orange-400 font-semibold text-gray-900" : "bg-white/10 text-white hover:bg-white/20")}>
+                                Robot only
+                              </button>
+                              {/* M5 robot only view, orange when its on */}
                       </div>
 
                       <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
@@ -667,7 +718,7 @@ export default function LivePage() {
                       // 3d tab
 
                           <div className="h-[75vh] w-full overflow-hidden rounded">
-                              <RoutePlanner phoneDots={phoneDots} robotRouteSteps={robotRoute.route ? robotRoute.route.steps : undefined} capturingDeviceId={captureStatus.isCapturing && robotPhone !== null ? robotPhone.deviceId : null} />
+                              <RoutePlanner phoneDots={shownPhoneDots} robotOnly={robotOnlyIsOn} robotRouteSteps={robotRoute.route ? robotRoute.route.steps : undefined} capturingDeviceId={captureStatus.isCapturing && robotPhone !== null ? robotPhone.deviceId : null} />
                           </div>
                         
                       )}
@@ -678,7 +729,8 @@ export default function LivePage() {
                             <>
 
                               <div className="mb-3 flex flex-wrap gap-3">
-
+                                  
+                                  {!robotOnlyIsOn && (
                                   <label className="flex flex-col gap-1 text-sm">
                                       <span className="font-medium">Start</span>
                                       <select className={selectClasses} value={startChoice} onChange={(event) => setStartChoice(event.target.value)}>
@@ -687,8 +739,10 @@ export default function LivePage() {
                                           
                                       </select>
                                   </label>
+                                  )}
                                   {/*  dropdown */}
-
+                                  
+                                  {!robotOnlyIsOn && (
                                   <label className="flex flex-col gap-1 text-sm">
                                       <span className="font-medium">Destination</span>
                                       <select className={selectClasses} value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>
@@ -696,6 +750,7 @@ export default function LivePage() {
                                           {destinationPlaces.map((place) => <option key={place.node_id} value={place.destination_id ?? ""} className="text-gray-900">{place.name}</option>)}
                                       </select>
                                     </label>
+                                  )}
                                     {/*  destination dropdown */}
 
                                   <label className="flex flex-col gap-1 text-sm">
@@ -712,12 +767,12 @@ export default function LivePage() {
                               {graph && (
                                 <LiveMap
                                   graph={graph}
-                                  phones={listPhones(phones)}
+                                  phones={shownPhoneList}
                                   nowMs={nowMs}
                                   routePoints={routePoints}
                                   robotRoutePoints={robotRoutePoints}
                                   destinationNode={destinationNode}
-                                  attachLine={attachment !== null && livePosition !== null ? { from: livePosition, to: attachment.attachPoint } : null}
+                                  attachLine={attachment !== null && livePosition !== null && !robotOnlyIsOn ? { from: livePosition, to: attachment.attachPoint } : null}
                                   highlightedDeviceId={navigationPhone === null ? null : navigationPhone.deviceId} 
                                   
                                   capturingDeviceId={captureStatus.isCapturing && robotPhone !== null ? robotPhone.deviceId : null}
@@ -736,11 +791,11 @@ export default function LivePage() {
 
                                 <span><span className="mr-1.5 inline-block h-2 w-4 rounded align-middle" style={{ backgroundColor: "#f472b6" }} />Humans only (no robots)</span>
 
-                                <span><span className="mr-1.5 inline-block h-2 w-4 rounded align-middle" style={{ backgroundColor: "deepskyblue" }} />Person route</span>
+                                {!robotOnlyIsOn && <span><span className="mr-1.5 inline-block h-2 w-4 rounded align-middle" style={{ backgroundColor: "deepskyblue" }} />Person route</span>}
 
                                 <span><span className="mr-1.5 inline-block h-0 w-4 border-t-2 border-dashed align-middle" style={{ borderColor: "orange" }} />Simulated robot route</span>
 
-                                <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "deepskyblue" }} />Visitor phone</span>
+                                {!robotOnlyIsOn && <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "deepskyblue" }} />Visitor phone</span>}
 
                                 <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "orange" }} />Simulated robot</span>
 
@@ -750,13 +805,13 @@ export default function LivePage() {
                               <section className="mt-3 text-sm" aria-live="polite">
                                 {/* route messages */}
 
-                                  {startChoice === AUTO && liveStartProblem && <p className="font-medium text-yellow-300">{liveStartProblem}</p>}
+                                  {!robotOnlyIsOn && startChoice === AUTO && liveStartProblem && <p className="font-medium text-yellow-300">{liveStartProblem}</p>}
                                   {/* R6.3 and R6.4 message */}
 
                                   {rerouteNotice && <p role="status" className="font-medium text-orange-300">Path changed: {rerouteNotice}.{destination || robotDestination ? " Route recalculated." : ""}</p>}
                                   {/* R9 reroute alert */}
 
-                                  {!destination && <p className="text-purple-200">Select a destination to see the shortest route.</p>}
+                                  {!robotOnlyIsOn && !destination && <p className="text-purple-200">Select a destination to see the shortest route.</p>}
                                   {destination && startId && !routeResult && <p className="text-purple-200">Finding route...</p>}
                                   {routeResult?.error && <p role="alert" className="font-medium text-red-300">Could not calculate a route: {routeResult.error}</p>}
 
