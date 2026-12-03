@@ -8,6 +8,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { RouteRequest, RouteResponse } from "@/lib/spatial/contracts";
 // the api data shapes
 
+import { ACTIVE_MAP } from "@/lib/spatial/activeMap";
+// which scanned room to show (SEIC 210 for Demo Day)
+
 import { ARRIVED_M, distance, pickStartNode, routePolyline, type Xz } from "@/lib/spatial/liveRoute";
 // arrival distance, the meters between points, and turning a route into a line
 
@@ -53,16 +56,24 @@ import { addSampleIfNew, EMPTY_COUNTS, getCaptureStatus, type CaptureCounts } fr
 import RoutePlanner from "@/components/viewer/RoutePlanner";
 // the existing 3d viewer with its route, used for the 3d tab
 
+import { isPhoneShownInView } from "@/lib/spatial/robotOnlyView";
+// m5 robot only view
+
 import { phoneDotsFor } from "@/lib/spatial/phoneDots";
 // turns the live phones into 3d dots
+
+import { supabaseBrowser } from "@/lib/spatial/supabaseBrowser";
+// R11.1 who is signed in on this browser
+
+import { runProblemMessage } from "@/lib/spatial/runMessages";
+// R11.1 messages for when Starting or Stopping a run fails
 
 // IMPORTS end ----------------------------------------------------------------
 
 // SETTINGS -------------------------------------------------------------------
 
-const MAP_VERSION_ID = "b2000000-0000-4000-8000-000000000001";
-// HSS 349 map version
-// hardcoded
+const MAP_VERSION_ID = ACTIVE_MAP.mapVersionId;
+// the room set in lib/spatial/activeMap.ts
 
 const AUTO = "auto";
 // My Current Location option on the start list
@@ -92,6 +103,9 @@ export default function LivePage() {
   const [viewMode, setViewMode] = useState<ViewMode>("3d");
   // 3d main view
 
+  const [robotOnlyIsOn, setRobotOnlyIsOn] = useState(false);
+  // m5 demo, it hides the person route and visitor phone
+
   const [destinationId, setDestinationId] = useState("");
   // the destination the user picked
 
@@ -120,6 +134,17 @@ export default function LivePage() {
 
   const [lastCountedSampleId, setLastCountedSampleId] = useState<string | null>(null);
   // R12.3 the last counts we sent to the server, so we dont send the same ones again
+
+  const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  // R11.1 the run id from /api/runs
+  // its null when no run is saved
+
+  const [runProblemText, setRunProblemText] = useState<string | null>(null);
+  // R11.1 why Start and Stop failed
+
+  const [databaseCounts, setDatabaseCounts] = useState<CaptureCounts | null>(null);
+  // R11.1 the counts the database has for this current run
+  // it is null until the first answer
 
   const { phones, nowMs, liveError } = useLivePhones(MAP_VERSION_ID);
   // each phones newest message
@@ -410,25 +435,132 @@ export default function LivePage() {
 
   }
 
-  function toggleRun() {
+  async function toggleRun() {
+    // R11.1 Start and Stop run now save a real run through /api/runs
 
-    // TODO: noahs run api
+    setRunProblemText(null);
+    // clear the old message
 
-    if (runIsActive) {  
+    const sessionAnswer = await supabaseBrowser.auth.getSession();
+    // asks supabase who is signed in on this browser
+
+    const signedInSession = sessionAnswer.data.session;
+    // null when nobody is signed in
+
+    if (signedInSession === null) {
+
+      setRunProblemText(runProblemMessage(runIsActive ? "stop" : "start", 401, undefined));
+
+      return;
+      // the runs api needs a signed in dev, operator, or administrator
+
+    }
+
+    const runHeaders = { "Content-Type": "application/json", Authorization: "Bearer " + signedInSession.access_token };
+    // the same two headers for start and stop
+
+    if (runIsActive) {
+      // stop
+
+      if (activeRunId !== null) {
+
+        const stopResponse = await fetch("/api/runs", { method: "PATCH", headers: runHeaders, body: JSON.stringify({ run_id: activeRunId, action: "stop" }) });
+        // tells the server the run has ended
+
+        if (!stopResponse.ok) {
+
+          const stopAnswer = await stopResponse.json().catch(() => ({}));
+          // the server's reason
+          // or empty object if nothing was sent
+
+          setRunProblemText(runProblemMessage("stop", stopResponse.status, stopAnswer.reason));
+          // keep the run going on screen so the user can retry
+
+          return;
+
+        }
+      }
 
       setRunIsActive(false);
       // stop = the counts stay on the screen as a record of what was captured
 
-  } else {
+    } else {
+      // Start
 
-    setCaptureCounts(EMPTY_COUNTS);
-    setLastCountedSampleId(newestRobotSampleId);
-    setRunIsActive(true);
-    // restart fresh and skip the message that was already there
+      if (robotPhone === null) {
 
-    
+        setRunProblemText("No simulated robot phone is sending yet.");
+
+        return;
+        // a run belongs to one phone, so we need the robot phone first
+
+      }
+
+      const startResponse = await fetch("/api/runs", { method: "POST", headers: runHeaders, body: JSON.stringify({ map_version_id: MAP_VERSION_ID, device_id: robotPhone.deviceId }) });
+      // asks the server to start a run for the robot phone
+
+      const startAnswer = await startResponse.json().catch(() => ({}));
+      // either { run_id } or { reason }
+
+      if (!startResponse.ok) {
+
+        setRunProblemText(runProblemMessage("start", startResponse.status, startAnswer.reason));
+        
+        return;
+        // 401 not signed in
+        // 403 wrong role
+        // 409 already running
+
+      }
+
+      setActiveRunId(startAnswer.run_id);
+      setDatabaseCounts(null);
+      setCaptureCounts(EMPTY_COUNTS);
+      setLastCountedSampleId(newestRobotSampleId);
+      setRunIsActive(true);
+      // restart fresh
+      // skip previous message
+    }
   }
-}
+  
+  useEffect(() => {
+    // R11.1 asks the database for this run's counts every 3 secs while the run is active
+
+    if (!runIsActive || activeRunId === null) {
+
+      return;
+      // no run, so there is nothing to ask
+
+    }
+
+    const countsTimer = setInterval(async () => {
+
+      const countsResponse = await fetch("/api/runs/counts?run_id=" + activeRunId);
+      // samples, attempts, and failures saved for this run
+
+      if (countsResponse.ok) {
+
+        setDatabaseCounts(await countsResponse.json());
+        // save them for the screen
+
+      }
+    }, 3000);
+
+    return () => clearInterval(countsTimer);
+    // stop asking when the run stops or the page closes
+
+  }, [runIsActive, activeRunId]);
+
+  let shownCounts = captureCounts;
+  // our own counting until the database answers
+
+  if (databaseCounts !== null) {
+
+    shownCounts = databaseCounts;
+    // the database counts when we have them
+
+  }
+
 
 
   // Live capture end -----------------
@@ -475,6 +607,45 @@ export default function LivePage() {
 
   // Status chip text end -------------
 
+  // Robot only view ------------------
+
+  function toggleRobotOnly() {
+    // m5 the robot only button
+
+    if (robotOnlyIsOn) {
+
+      setRobotOnlyIsOn(false);
+      // back to normal view
+
+    } else {
+
+      setRobotOnlyIsOn(true);
+      // the robot only is on
+
+      setDestinationId("");
+      // clears the person destination so the person route goes away
+
+    }
+  }
+
+  let robotPhoneIdForView: string | null = null;
+  // which phone is the robot
+  // its null if there is none
+
+  if (robotPhone !== null) {
+
+    robotPhoneIdForView = robotPhone?.deviceId;
+
+  }
+
+  const shownPhoneDots = phoneDots.filter((onePhoneDot) => isPhoneShownInView(onePhoneDot.deviceId, robotOnlyIsOn, robotPhoneIdForView));
+  // phones for the 3d map
+
+  const shownPhoneList = listPhones(phones).filter((onePhoneState) => isPhoneShownInView(onePhoneState.deviceId, robotOnlyIsOn, robotPhoneIdForView));
+  // phones for the 2d map 
+
+  // Robot only view end --------------
+
   return (
 
     <div className="min-h-screen w-full bg-purple-950 text-white">
@@ -508,6 +679,12 @@ export default function LivePage() {
                               3D
                             </button>
                           </div>
+
+                          <button type="button" aria-pressed={robotOnlyIsOn} onClick={toggleRobotOnly}
+                              className={"rounded-md border border-white/20 px-3 py-1.5 text-sm " + (robotOnlyIsOn ? "bg-orange-400 font-semibold text-gray-900" : "bg-white/10 text-white hover:bg-white/20")}>
+                                Robot only
+                              </button>
+                              {/* M5 robot only view, orange when its on */}
                       </div>
 
                       <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
@@ -527,10 +704,13 @@ export default function LivePage() {
 
                               <span className="text-purple-200">
 
-                                Samples {captureCounts.samples} · Attempts {captureCounts.attempts} · Failures {captureCounts.failures}
+                                Samples {shownCounts.samples} · Attempts {shownCounts.attempts} · Failures {shownCounts.failures}
 
                               </span>
                               {/* Noah's run api */}
+
+                              {runProblemText && <span role="alert" className="font-medium text-red-300">{runProblemText}</span>}
+                              {/* R11.1, why Start or Stop failed */}
 
                           </div>
 
@@ -538,7 +718,7 @@ export default function LivePage() {
                       // 3d tab
 
                           <div className="h-[75vh] w-full overflow-hidden rounded">
-                              <RoutePlanner phoneDots={phoneDots} robotRouteSteps={robotRoute.route ? robotRoute.route.steps : undefined} capturingDeviceId={captureStatus.isCapturing && robotPhone !== null ? robotPhone.deviceId : null} />
+                              <RoutePlanner phoneDots={shownPhoneDots} robotOnly={robotOnlyIsOn} robotRouteSteps={robotRoute.route ? robotRoute.route.steps : undefined} capturingDeviceId={captureStatus.isCapturing && robotPhone !== null ? robotPhone.deviceId : null} />
                           </div>
                         
                       )}
@@ -549,7 +729,8 @@ export default function LivePage() {
                             <>
 
                               <div className="mb-3 flex flex-wrap gap-3">
-
+                                  
+                                  {!robotOnlyIsOn && (
                                   <label className="flex flex-col gap-1 text-sm">
                                       <span className="font-medium">Start</span>
                                       <select className={selectClasses} value={startChoice} onChange={(event) => setStartChoice(event.target.value)}>
@@ -558,8 +739,10 @@ export default function LivePage() {
                                           
                                       </select>
                                   </label>
+                                  )}
                                   {/*  dropdown */}
-
+                                  
+                                  {!robotOnlyIsOn && (
                                   <label className="flex flex-col gap-1 text-sm">
                                       <span className="font-medium">Destination</span>
                                       <select className={selectClasses} value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>
@@ -567,6 +750,7 @@ export default function LivePage() {
                                           {destinationPlaces.map((place) => <option key={place.node_id} value={place.destination_id ?? ""} className="text-gray-900">{place.name}</option>)}
                                       </select>
                                     </label>
+                                  )}
                                     {/*  destination dropdown */}
 
                                   <label className="flex flex-col gap-1 text-sm">
@@ -583,12 +767,12 @@ export default function LivePage() {
                               {graph && (
                                 <LiveMap
                                   graph={graph}
-                                  phones={listPhones(phones)}
+                                  phones={shownPhoneList}
                                   nowMs={nowMs}
                                   routePoints={routePoints}
                                   robotRoutePoints={robotRoutePoints}
                                   destinationNode={destinationNode}
-                                  attachLine={attachment !== null && livePosition !== null ? { from: livePosition, to: attachment.attachPoint } : null}
+                                  attachLine={attachment !== null && livePosition !== null && !robotOnlyIsOn ? { from: livePosition, to: attachment.attachPoint } : null}
                                   highlightedDeviceId={navigationPhone === null ? null : navigationPhone.deviceId} 
                                   
                                   capturingDeviceId={captureStatus.isCapturing && robotPhone !== null ? robotPhone.deviceId : null}
@@ -607,11 +791,11 @@ export default function LivePage() {
 
                                 <span><span className="mr-1.5 inline-block h-2 w-4 rounded align-middle" style={{ backgroundColor: "#f472b6" }} />Humans only (no robots)</span>
 
-                                <span><span className="mr-1.5 inline-block h-2 w-4 rounded align-middle" style={{ backgroundColor: "deepskyblue" }} />Person route</span>
+                                {!robotOnlyIsOn && <span><span className="mr-1.5 inline-block h-2 w-4 rounded align-middle" style={{ backgroundColor: "deepskyblue" }} />Person route</span>}
 
                                 <span><span className="mr-1.5 inline-block h-0 w-4 border-t-2 border-dashed align-middle" style={{ borderColor: "orange" }} />Simulated robot route</span>
 
-                                <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "deepskyblue" }} />Visitor phone</span>
+                                {!robotOnlyIsOn && <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "deepskyblue" }} />Visitor phone</span>}
 
                                 <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "orange" }} />Simulated robot</span>
 
@@ -621,13 +805,13 @@ export default function LivePage() {
                               <section className="mt-3 text-sm" aria-live="polite">
                                 {/* route messages */}
 
-                                  {startChoice === AUTO && liveStartProblem && <p className="font-medium text-yellow-300">{liveStartProblem}</p>}
+                                  {!robotOnlyIsOn && startChoice === AUTO && liveStartProblem && <p className="font-medium text-yellow-300">{liveStartProblem}</p>}
                                   {/* R6.3 and R6.4 message */}
 
                                   {rerouteNotice && <p role="status" className="font-medium text-orange-300">Path changed: {rerouteNotice}.{destination || robotDestination ? " Route recalculated." : ""}</p>}
                                   {/* R9 reroute alert */}
 
-                                  {!destination && <p className="text-purple-200">Select a destination to see the shortest route.</p>}
+                                  {!robotOnlyIsOn && !destination && <p className="text-purple-200">Select a destination to see the shortest route.</p>}
                                   {destination && startId && !routeResult && <p className="text-purple-200">Finding route...</p>}
                                   {routeResult?.error && <p role="alert" className="font-medium text-red-300">Could not calculate a route: {routeResult.error}</p>}
 
