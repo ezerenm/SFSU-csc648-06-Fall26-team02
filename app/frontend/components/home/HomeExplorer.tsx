@@ -7,14 +7,17 @@ import {
   type GraphResponse,
 } from "@/lib/spatial/contracts";
 import { buildAttemptQuery, EMPTY_FORM, PAGE_SIZE, type AttemptForm } from "@/lib/spatial/attemptQuery";
+import { HSS349_V3, SEIC210_V1 } from "@/lib/spatial/activeMap";
 
 // M2: public maps are listed here by hand (there is no "list sites" endpoint yet).
+const SYNTHETIC_MAP_ID = "20000000-0000-4000-8000-000000000001";
 const MAPS = [
-  { id: "b2000000-0000-4000-8000-000000000001", label: "SFSU HSS 349 (real scan)" },
-  { id: "20000000-0000-4000-8000-000000000001", label: "Synthetic demo (invented data)" },
+  { id: SEIC210_V1.mapVersionId, label: SEIC210_V1.label },
+  { id: HSS349_V3.mapVersionId, label: HSS349_V3.label },
+  { id: SYNTHETIC_MAP_ID, label: "Synthetic demo (invented data)" },
 ] as const;
 // Localization attempts are only public for the synthetic demo map.
-const ATTEMPT_MAP = MAPS[1].id;
+const ATTEMPT_MAP = SYNTHETIC_MAP_ID;
 
 type Loaded<T> = { data: T | null; error: string | null };
 
