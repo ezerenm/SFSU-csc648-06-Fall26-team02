@@ -11,13 +11,15 @@ type Membership = { site_id: string; role: string; is_active: boolean };
 const tabStyles = `
 	font-semibold 
 	w-full px-4 py-2.5
-	bg-transparent bg-linear-135
-	from-[#f3f6f9] dark:from-[#274072]
-  enabled:text-[#AAAAAA] enabled:hover:text-white
-	enabled:hover:from-[#99B3CC] enabled:dark:hover:from-[#416BBE]
+	enabled:bg-transparent enabled:bg-linear-135
+	from-[#8da6d8] dark:from-[#274072]
+  text-[#1a2b4c] dark:text-[#a9c4ff]
+  enabled:text-[#555555] enabled:hover:text-black
+  enabled:dark:text-[#AAAAAA] enabled:dark:hover:text-white
+	enabled:hover:from-[#6788cb] enabled:dark:hover:from-[#416BBE]
   transition duration-200 ease-out
 	enabled:hover:cursor-pointer
-  not-enabled:bg-[#416BBE]
+  not-enabled:bg-[#6788cb] not-enabled:dark:bg-[#416BBE]
 `
 
 const buttonStyles = `
@@ -25,30 +27,17 @@ const buttonStyles = `
   text-[120%]
 	w-full px-4 py-2.5
 	bg-transparent bg-linear-135
-	from-[#f3f6f9] dark:from-[#274072]
-	hover:from-[#99B3CC] dark:hover:from-[#416BBE]
+	from-[#8da6d8] dark:from-[#274072]
+	hover:from-[#6788cb] dark:hover:from-[#416BBE]
   transition duration-200 ease-out
 	hover:cursor-pointer
 `;
 
-const navButtonStyles = `
-  flex items-center
-  border-l-6 border-[#1f5bff] dark:border-[#a9c4ff] 
-  bg-transparent bg-linear-135
-  from-[#f3f6f9] dark:from-[#274072]
-  hover:from-[#99B3CC] dark:hover:from-[#416BBE]
-  text-[120%] font-semibold text-[#1f5bff] dark:text-[#a9c4ff] text-nowrap 
-  mx-4 my-4 px-5 pr-20 py-3 w-2/3 max-w-full h-1/8
-  hover:w-7/8 hover:translate-x-1
-  hover:cursor-pointer
-  transition duration-200 ease-out
-`;
-
 const signoutStyles = `
-  px-3 py-2 pr-[50%] cursor-pointer
-  text-sm text-[#101828] dark:text-[#e6edf6] 
+  px-3 py-2 pr-[50%] width-fit cursor-pointer
+  text-sm text-[#1a2b4c] dark:text-[#a9c4ff] underline text-left
   bg-transparent bg-linear-to-r from-transparent from-10%
-  hover:from-[#983455] dark:hover:from-[#4c1a2b] 
+  hover:from-[#d88da5] dark:hover:from-[#4c1a2b] 
   transition duration-200 ease-in
   disabled:opacity-50
 `
@@ -58,8 +47,9 @@ const inputStyles =  `
   outline-none border-b border-gray-300 
   bg-linear-0 bg-transparent from-transparent
   font-normal mt-1 
-  focus:border-[#99B3CC]
-  focus:from-[#274072] hover:from-[#1a2b4c]
+  focus:border-[#334d66] focus:dark:border-[#99B3CC]
+  focus:from-[#6788cb] focus:dark:from-[#274072] 
+  hover:from-[#8da6d8] hover:dark:from-[#1a2b4c]
   transition duration-400 ease-out
   not-hidden:-translate-y-0.5
 `;
@@ -146,11 +136,11 @@ export default function AccountPage() {
 
   return (
     <main className="mx-auto w-full max-w-lg p-6 pt-[20vh]">
-      <h1 className="text-2xl font-semiboldtext-5xl font-bold text-[#1f5bff] dark:text-[#a9c4ff] cursor-default">
+      <h1 className="text-2xl font-semiboldtext-5xl font-bold text-[#1a2b4c] dark:text-[#a9c4ff] cursor-default">
         Account - {mode === "login" ? "Log In" : "Sign Up"}
       </h1>
       {session ? (
-        <div className="mt-5 space-y-4">
+        <div className="mt-5 space-y-4 flex flex-col">
           <p>Signed in as {session.user.email}</p>
           <p className="text-sm">Account ID: <code>{session.user.id}</code></p>
           <h2 className="font-semibold">Site roles</h2>
@@ -163,10 +153,10 @@ export default function AccountPage() {
                   </li>
                 ))}
               </ul>}
-          <Link href="/dashboard" className={navButtonStyles}>
+          <Link href="/dashboard" className={buttonStyles}>
             Continue to Dashboard
           </Link>
-          <hr />
+          <hr className="my-4" />
           <button type="button" disabled={busy} onClick={signOut}
             className={signoutStyles}>Sign out</button>
           {adminSiteIds.length > 0 && <MembershipManager siteIds={adminSiteIds} />}
