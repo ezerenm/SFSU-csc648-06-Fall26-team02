@@ -22,6 +22,7 @@ const tabStyles = `
 
 const buttonStyles = `
 	font-semibold
+  text-[120%]
 	w-full px-4 py-2.5
 	bg-transparent bg-linear-135
 	from-[#f3f6f9] dark:from-[#274072]
@@ -29,6 +30,28 @@ const buttonStyles = `
   transition duration-200 ease-out
 	hover:cursor-pointer
 `;
+
+const navButtonStyles = `
+  flex items-center
+  border-l-6 border-[#1f5bff] dark:border-[#a9c4ff] 
+  bg-transparent bg-linear-135
+  from-[#f3f6f9] dark:from-[#274072]
+  hover:from-[#99B3CC] dark:hover:from-[#416BBE]
+  text-[120%] font-semibold text-[#1f5bff] dark:text-[#a9c4ff] text-nowrap 
+  mx-4 my-4 px-5 pr-20 py-3 w-2/3 max-w-full h-1/8
+  hover:w-7/8 hover:translate-x-1
+  hover:cursor-pointer
+  transition duration-200 ease-out
+`;
+
+const signoutStyles = `
+  px-3 py-2 pr-[50%] cursor-pointer
+  text-sm text-[#101828] dark:text-[#e6edf6] 
+  bg-transparent bg-linear-to-r from-transparent from-10%
+  hover:from-[#983455] dark:hover:from-[#4c1a2b] 
+  transition duration-200 ease-in
+  disabled:opacity-50
+`
 
 const inputStyles =  `
   block w-full px-3 py-2
@@ -122,8 +145,10 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-lg p-6">
-      <h1 className="text-2xl font-semibold">Account - {mode === "login" ? "Log In" : "Sign Up"}</h1>
+    <main className="mx-auto w-full max-w-lg p-6 pt-[20vh]">
+      <h1 className="text-2xl font-semiboldtext-5xl font-bold text-[#1f5bff] dark:text-[#a9c4ff] cursor-default">
+        Account - {mode === "login" ? "Log In" : "Sign Up"}
+      </h1>
       {session ? (
         <div className="mt-5 space-y-4">
           <p>Signed in as {session.user.email}</p>
@@ -138,9 +163,12 @@ export default function AccountPage() {
                   </li>
                 ))}
               </ul>}
-          <p><Link href="/dashboard" className="underline">Go to Dashboard</Link></p>
+          <Link href="/dashboard" className={navButtonStyles}>
+            Continue to Dashboard
+          </Link>
+          <hr />
           <button type="button" disabled={busy} onClick={signOut}
-            className="rounded bg-purple-800 px-4 py-2 text-white disabled:opacity-50">Sign out</button>
+            className={signoutStyles}>Sign out</button>
           {adminSiteIds.length > 0 && <MembershipManager siteIds={adminSiteIds} />}
         </div>
       ) : (

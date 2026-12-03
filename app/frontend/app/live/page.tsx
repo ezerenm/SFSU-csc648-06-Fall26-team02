@@ -68,6 +68,8 @@ import { supabaseBrowser } from "@/lib/spatial/supabaseBrowser";
 import { runProblemMessage } from "@/lib/spatial/runMessages";
 // R11.1 messages for when Starting or Stopping a run fails
 
+import AboutFooter from "@/components/ui/about-footer";
+
 // IMPORTS end ----------------------------------------------------------------
 
 // SETTINGS -------------------------------------------------------------------
@@ -885,6 +887,7 @@ export default function LivePage() {
                     )}
 
                 </main>
+                <AboutFooter />
                 </div>
       
   );

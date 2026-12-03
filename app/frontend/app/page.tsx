@@ -16,9 +16,9 @@ const buttonStyles = `
   bg-transparent bg-linear-135
   from-[#f3f6f9] dark:from-[#274072]
   hover:from-[#99B3CC] dark:hover:from-[#416BBE]
-  text-sm font-semibold text-[#1f5bff] dark:text-[#a9c4ff] 
-  mx-4 my-2 px-5 pr-20 py-3
-  hover:pr-40 hover:translate-x-1
+  text-[120%] font-semibold text-[#1f5bff] dark:text-[#a9c4ff] 
+  mx-4 my-2 px-5 pr-[20dvw] py-3
+  hover:pr-[30dvw] hover:translate-x-1
   hover:cursor-pointer
   transition duration-200 ease-out
   `;
