@@ -1,11 +1,12 @@
 "use client";
 
-// Localization health (R14) per test point, plus the Gemini summary (R16.1) on request.
+// Localization health (R14) per test point, charts (R13.1, R13.2), and the Gemini summary (R16.1) on request.
 // Reads GET /api/health and POST /api/health/summary. Author: Sumit, Oct 31 2026
 
 import { useEffect, useState } from "react";
 import type { HealthStatus } from "@/lib/spatial/health";
 import type { HealthPointView } from "@/lib/spatial/healthSummary";
+import HealthCharts from "./HealthCharts";
 
 // Same hand-listed maps as the home page. Real maps use live attempts, the demo map uses simulated ones.
 const MAPS = [
@@ -122,6 +123,8 @@ export default function HealthPanel() {
           );
         })}
       </div>
+
+      {points && points.length > 0 && <HealthCharts points={points} />}
 
       {points && points.length > 0 && (
         <section className={`${card} space-y-3`}>
