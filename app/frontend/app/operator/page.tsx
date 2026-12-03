@@ -10,8 +10,9 @@ import SegmentPanel from "@/components/operator/SegmentPanel";
 import { listPhones } from "@/lib/spatial/livePhones";
 import { placeNamer, placesFor } from "@/lib/spatial/places";
 import { supabaseBrowser } from "@/lib/spatial/supabaseBrowser";
+import { ACTIVE_MAP } from "@/lib/spatial/activeMap";
 
-const MAP_VERSION_ID = "b2000000-0000-4000-8000-000000000001";
+const MAP_VERSION_ID = ACTIVE_MAP.mapVersionId;
 
 // Operator screen: watch every phone live and change path segments (R8.1, R8.2, R17.1, R19).
 export default function OperatorPage() {
@@ -36,7 +37,7 @@ export default function OperatorPage() {
     if (!session) return;
     let active = true;
     void supabaseBrowser.from("site_memberships")
-      .select("role").eq("site_id", "b1000000-0000-4000-8000-000000000001")
+      .select("role").eq("site_id", ACTIVE_MAP.siteId)
       .eq("user_id", session.user.id).eq("is_active", true).maybeSingle()
       .then(({ data }) => { if (active) setRole(data?.role ?? null); });
     return () => { active = false; };

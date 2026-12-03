@@ -4,13 +4,15 @@
 // Reads GET /api/health and POST /api/health/summary. Author: Sumit, Oct 31 2026
 
 import { useEffect, useState } from "react";
+import { HSS349_V3, SEIC210_V1 } from "@/lib/spatial/activeMap";
 import type { HealthStatus } from "@/lib/spatial/health";
 import type { HealthPointView } from "@/lib/spatial/healthSummary";
 import HealthCharts from "./HealthCharts";
 
 // Same hand-listed maps as the home page. Real maps use live attempts, the demo map uses simulated ones.
 const MAPS = [
-  { id: "b2000000-0000-4000-8000-000000000001", label: "SFSU HSS 349 (real scan)", mode: "live" },
+  { id: SEIC210_V1.mapVersionId, label: SEIC210_V1.label, mode: "live" },
+  { id: HSS349_V3.mapVersionId, label: HSS349_V3.label, mode: "live" },
   { id: "20000000-0000-4000-8000-000000000001", label: "Synthetic demo (invented data)", mode: "simulation" },
 ] as const;
 
@@ -38,7 +40,7 @@ const failedSummary = (message: string): Summary =>
   ({ status: "error", message, model_version: null, observations: [], suggestions: [], rejected_count: 0 });
 
 export default function HealthPanel() {
-  const [map, setMap] = useState<(typeof MAPS)[number]>(MAPS[1]);
+  const [map, setMap] = useState<(typeof MAPS)[number]>(MAPS[0]);
   const [points, setPoints] = useState<HealthPointView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -60,7 +62,7 @@ export default function HealthPanel() {
   /** Clears the old map's data here (not in the effect), then the effect loads the new map. */
   function selectMap(id: string) {
     setPoints(null); setError(null); setSummary(null);
-    setMap(MAPS.find((m) => m.id === id) ?? MAPS[1]);
+    setMap(MAPS.find((m) => m.id === id) ?? MAPS[0]);
   }
 
   async function explain() {

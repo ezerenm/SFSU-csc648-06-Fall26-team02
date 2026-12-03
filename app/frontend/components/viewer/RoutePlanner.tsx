@@ -22,25 +22,26 @@ import { useGraph } from '@/components/live/useGraph';
 import { pathStateKey } from '@/lib/spatial/pathState';
 // R8.3 key for segment closing/reopening/restrict
 
+import { ACTIVE_MAP } from '@/lib/spatial/activeMap';
+// which scanned room to show, with its 3d files and floor height
+
 // ----------------------------------------------------------------------------
 
 // SETTINGS -------------------------------------------------------------------
 
-const MAP_VERSION_ID = 'b2000000-0000-4000-8000-000000000001';
-// HSS 349 map version (same one /live uses)
-// M2: hardcoded. M3: look it up from the site's active_map_version_id
+const MAP_VERSION_ID = ACTIVE_MAP.mapVersionId;
+// same map /live and /operator use (set in lib/spatial/activeMap.ts)
 
-const MODEL_URL = '/models/hss349-v3.glb';
-// HSS 349 v3 mesh (whole room, scanned and set to Production on Nov 5, 2026)
-// textures resized 3072 -> 2048px JPEG so it loads fast and phones don't run out of GPU memory (9.8 MB -> 5.1 MB)
+const MODEL_URL = ACTIVE_MAP.modelUrl;
+// mesh with 2048px textures so phones don't run out of GPU memory
 // the mesh is already in the same VPS frame as the graph nodes, so no alignment transform
 
-const SPLAT_URL = '/models/hss349-v3.spz';
-// HSS 349 v3 Gaussian splat
+const SPLAT_URL = ACTIVE_MAP.splatUrl;
+// Gaussian splat of the same room
 
-const FLOOR_Y = -1.51;
-// floor height in the v3 VPS frame, measured from the scan (most common floor height in the room, spread +-4 cm)
-// v3 nodes are floor positions from tape measurements with y = 0, so the viewer moves them down onto the floor
+const FLOOR_Y = ACTIVE_MAP.floorY;
+// floor height in the map frame, measured from the scan
+// nodes are floor positions with y = 0, so the viewer moves them down onto the floor
 
 // ----------------------------------------------------------------------------
 
