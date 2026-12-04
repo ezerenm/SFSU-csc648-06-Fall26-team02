@@ -1,5 +1,3 @@
-"use client";
-
 import Hero from "@/components/home/Hero";
 import Link from "next/link";
 import AboutFooter from "@/components/ui/about-footer";
@@ -17,7 +15,7 @@ const buttonStyles = `
   from-[#f3f6f9] dark:from-[#274072]
   hover:from-[#99B3CC] dark:hover:from-[#416BBE]
   text-[120%] font-semibold text-[#1f5bff] dark:text-[#a9c4ff] 
-  mx-4 my-2 px-5 pr-[20dvw] py-3
+  mx-4 my-2 px-5 pr-[20dvw] py-3 ml-[10dvw]
   hover:pr-[30dvw] hover:translate-x-1
   hover:cursor-pointer
   transition duration-200 ease-out
@@ -27,7 +25,7 @@ export default function Home() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-5xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.1fr_1fr] md:py-16">
+      <main className="mx-auto w-full px-4 py-12 sm:px-6 md:py-16">
         <Hero />
         <Link href="/account" className={buttonStyles}>
           Continue

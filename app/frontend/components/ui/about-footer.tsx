@@ -18,9 +18,9 @@ export default function AboutFooter() {
       </p>
       <p className={aboutStyles}>
         See the API Documentation&nbsp;
-        <Link href="/api-docs/index.html" className="text-[#1f5bff] underline hover:no-underline dark:text-[#6b9bff]">
+        <a href="/api-docs/index.html" className="text-[#1f5bff] underline hover:no-underline dark:text-[#6b9bff]">
           here
-        </Link>
+        </a>
         !
       </p>
     </footer>

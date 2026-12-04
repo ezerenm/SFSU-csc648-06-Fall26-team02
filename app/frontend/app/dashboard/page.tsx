@@ -1,5 +1,4 @@
 import AboutFooter from "@/components/ui/about-footer";
-// import UserHeader from "@/components/ui/user-header";
 import Link from "next/link";
 
 const buttonStyles = `
@@ -20,7 +19,7 @@ export default function Dashboard() {
     <>
       {/* <UserHeader username="User" role="User" /> */}
       <main className="flex-1 flex flex-col gap-8 px-4 py-12 sm:px-6 md:py-16">
-        <p className="text-5xl font-bold tracking-tight text-[#1f5bff] dark:text-[#a9c4ff] sm:text-6xl, cursor-default">
+        <p className="text-5xl font-bold tracking-tight text-[#1f5bff] dark:text-[#a9c4ff] sm:text-6xl cursor-default">
           SpatialOS Dashboard
         </p>
         <span className="bg-[#d5dee8] dark:bg-[#1b2a40] h-1 w-full" />
