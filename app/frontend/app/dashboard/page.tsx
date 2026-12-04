@@ -22,14 +22,17 @@ export default function Dashboard() {
         <p className="text-5xl font-bold tracking-tight text-[#1f5bff] dark:text-[#a9c4ff] sm:text-6xl cursor-default">
           SpatialOS Dashboard
         </p>
-        <span className="bg-[#d5dee8] dark:bg-[#1b2a40] h-1 w-full" />
+        <hr className="border-[#d5dee8] dark:border-[#1b2a40] border-4 w-full" />
         <div className="flex flex-row justify-between">
           <div className="mt-8 flex flex-col gap-3 min-h-[67dvh] pr-4 min-w-1/3 w-1/2">
             <Link href="/live" className={`${buttonStyles}`}>Live Navigation</Link>
             <Link href="/viewer" className={`${buttonStyles}`}>3D Viewer</Link>
             <Link href="/health" className={`${buttonStyles}`}>Localization Health</Link>
-            <Link href="/operator" className={`${buttonStyles}`}>Operator</Link>
             <Link href="/data" className={`${buttonStyles}`}>Data Browser</Link>
+            <hr className="border-[#d5dee8] dark:border-[#1b2a40] border-2" />
+            <Link href="/account" className={`${buttonStyles}`}>
+              Operator Sign-In
+            </Link>
           </div>
         </div>
       </main>

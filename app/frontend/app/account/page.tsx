@@ -168,8 +168,11 @@ export default function AccountPage() {
                   </li>
                 ))}
               </ul>}
+          <Link href="/operator" className={navButtonStyles}>
+            Continue to Operator Controls
+          </Link>
           <Link href="/dashboard" className={navButtonStyles}>
-            Continue to Dashboard
+            Back to Dashboard
           </Link>
           <hr />
           <button type="button" disabled={busy} onClick={signOut}
