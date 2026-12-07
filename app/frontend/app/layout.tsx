@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "SpatialOS",
-  description: "Spatial maps, live position and routes for HSS 349.",
+  description: "Spatial maps, live position and routes for SFSU rooms SEIC 210 and HSS 349.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
