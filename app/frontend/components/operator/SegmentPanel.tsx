@@ -10,7 +10,17 @@ type Props = {
   accessToken: string;
 };
 
-const button = "rounded-md px-2.5 py-1 text-xs font-semibold disabled:opacity-40";
+const buttonStyles = `
+  px-2.5 py-1 width-fit cursor-pointer
+  text-gray-200 dark:text-gray-800
+
+  hover:text-white dark:hover:text-black
+  hover:-translate-y-0.5
+  transition duration-200 ease-out
+	enabled:hover:cursor-pointer
+`
+
+//"px-2.5 py-1 text-xs font-semibold disabled:opacity-40";
 
 // One row per path segment with the operator's buttons (R8.1, R8.2, R17.1).
 // The list updates from the graph poll, so it shows what the database says, not what was clicked.
@@ -39,37 +49,41 @@ export default function SegmentPanel({ segments, nodeName, accessToken }: Props)
 
   const sorted = [...segments].sort((a, b) => a.label.localeCompare(b.label));
   return (
-    <div className="space-y-2">
-      {message && <p className="rounded-md bg-white/10 px-3 py-2 text-sm" role="status">{message}</p>}
-      {!accessToken && <p className="text-sm text-yellow-300">Sign in with an operator or administrator role to make changes.</p>}
+    <>
+      {message && <p className="bg-[#8da6d8] dark:bg-[#0b1220] text-sm text-[#4d4d4d] dark:text-[#9fb0c6] px-3 py-2" role="status">{message}</p>}
+      {!accessToken && <p className="bg-[#8da6d8] dark:bg-[#0b1220] text-sm text-[#345598] dark:text-[#a9c4ff] px-3 py-2">Sign in with an operator or administrator role to make changes.</p>}
       <ul className="space-y-2">
         {sorted.map((segment) => {
           const busy = busyId === segment.segment_id || !accessToken;
           const closed = segment.availability === "closed";
           const restricted = segment.robot_access === "restricted";
           return (
-            <li key={segment.segment_id} className="rounded-md border border-white/15 bg-white/5 p-3">
+            <li key={segment.segment_id} className="border-l-4 border-[#345598] dark:border-[#a9c4ff] bg-[#b3c4e5] dark:bg-[#0b1220] p-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-semibold">{segment.label}</span>
-                <span className={"text-xs " + (closed ? "text-red-300" : restricted ? "text-pink-300" : "text-green-300")}>
+                <span className="font-semibold text-[#345598] dark:text-[#a9c4ff]">{segment.label}</span>
+                <span className={"text-xs " + (
+                  closed ? "text-[#990026] dark:text-[#ff668c]" : 
+                  restricted ? "text-[#ad8200] dark:text-[#d8c079]" : 
+                  "text-[#009926] dark:text-[#66ff99]"
+                )}>
                   {describeSegmentState(segment)}
                 </span>
               </div>
-              <p className="text-xs text-purple-200">
-                {nodeName(segment.start_node_id)} to {nodeName(segment.end_node_id)} . {segment.distance_m.toFixed(1)} m
+              <p className="text-[#4d4d4d] dark:text-[#9fb0c6] text-sm">
+                {nodeName(segment.start_node_id)} to {nodeName(segment.end_node_id)} | {segment.distance_m.toFixed(1)} m
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {closed
-                  ? <button type="button" disabled={busy} onClick={() => send(segment, "reopen")} className={button + " bg-green-500 text-gray-900"}>Reopen</button>
-                  : <button type="button" disabled={busy} onClick={() => send(segment, "close")} className={button + " bg-red-500 text-white"}>Close</button>}
+                  ? <button type="button" disabled={busy} onClick={() => send(segment, "reopen")} className={buttonStyles + " bg-[#990026] dark:bg-[#ff668c] hover:bg-[#009926] dark:hover:bg-[#66ff99]"}>Closed</button>
+                  : <button type="button" disabled={busy} onClick={() => send(segment, "close")} className={buttonStyles + " bg-[#009926] dark:bg-[#66ff99] hover:bg-[#990026] dark:hover:bg-[#ff668c]"}>Open</button>}
                 {restricted
-                  ? <button type="button" disabled={busy} onClick={() => send(segment, "allow_robots")} className={button + " bg-white/20 text-white"}>Allow robots</button>
-                  : <button type="button" disabled={busy} onClick={() => send(segment, "humans_only")} className={button + " bg-pink-400 text-gray-900"}>Humans only</button>}
+                  ? <button type="button" disabled={busy} onClick={() => send(segment, "allow_robots")} className={buttonStyles + " bg-[#ad8200] dark:bg-[#d8c079] hover:bg-[#345598] dark:hover:bg-[#a9c4ff]"}>Robots Restricted</button>
+                  : <button type="button" disabled={busy} onClick={() => send(segment, "humans_only")} className={buttonStyles + " bg-[#345598] dark:bg-[#a9c4ff] hover:bg-[#ad8200] dark:hover:bg-[#d8c079]"}>Robots Allowed</button>}
               </div>
             </li>
           );
         })}
       </ul>
-    </div>
+    </>
   );
 }

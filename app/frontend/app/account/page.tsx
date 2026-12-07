@@ -13,29 +13,29 @@ const tabStyles = `
 	w-full px-4 py-2.5
 	enabled:bg-transparent enabled:bg-linear-135
 	from-[#8da6d8] dark:from-[#274072]
-  text-[#1a2b4c] dark:text-[#a9c4ff]
+  text-[#345598] dark:text-[#a9c4ff]
   enabled:text-[#555555] enabled:hover:text-black
   enabled:dark:text-[#AAAAAA] enabled:dark:hover:text-white
-	enabled:hover:from-[#6788cb] enabled:dark:hover:from-[#416BBE]
+	enabled:hover:from-[#6788cb] enabled:dark:hover:from-[#345598]
   transition duration-200 ease-out
 	enabled:hover:cursor-pointer
-  not-enabled:bg-[#6788cb] not-enabled:dark:bg-[#416BBE]
+  not-enabled:bg-[#6788cb] not-enabled:dark:bg-[#345598]
 `
 
 const buttonStyles = `
 	font-semibold
-  text-[120%]
+  text-[120%] text-[#345598] dark:text-[#a9c4ff] 
 	w-full px-4 py-2.5
 	bg-transparent bg-linear-135
 	from-[#8da6d8] dark:from-[#274072]
-	hover:from-[#6788cb] dark:hover:from-[#416BBE]
+	hover:from-[#6788cb] dark:hover:from-[#345598]
   transition duration-200 ease-out
 	hover:cursor-pointer
 `;
 
 const signoutStyles = `
   px-3 py-2 pr-[50%] width-fit cursor-pointer
-  text-sm text-[#1a2b4c] dark:text-[#a9c4ff] underline text-left
+  text-sm text-[#345598] dark:text-[#a9c4ff] underline text-left
   bg-transparent bg-linear-to-r from-transparent from-10%
   hover:from-[#d88da5] dark:hover:from-[#4c1a2b] 
   transition duration-200 ease-in
@@ -49,7 +49,7 @@ const inputStyles =  `
   font-normal mt-1 
   focus:border-[#334d66] focus:dark:border-[#99B3CC]
   focus:from-[#6788cb] focus:dark:from-[#274072] 
-  hover:from-[#8da6d8] hover:dark:from-[#1a2b4c]
+  hover:from-[#8da6d8] hover:dark:from-[#345598]
   transition duration-400 ease-out
   not-hidden:-translate-y-0.5
 `;
@@ -141,7 +141,7 @@ export default function AccountPage() {
 
   return (
     <main className="mx-auto w-full max-w-lg p-6 pt-[20vh]">
-      <h1 className="text-2xl font-bold text-[#1a2b4c] dark:text-[#a9c4ff] cursor-default">
+      <h1 className="text-2xl font-bold text-[#345598] dark:text-[#a9c4ff] cursor-default">
         Account - {mode === "login" ? "Log In" : "Sign Up"}
       </h1>
       {session ? (

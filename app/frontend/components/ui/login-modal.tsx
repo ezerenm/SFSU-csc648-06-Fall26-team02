@@ -15,7 +15,7 @@ const buttonStyles = `
 	w-full px-4 py-2.5
 	bg-transparent bg-linear-135
 	from-[#f3f6f9] dark:from-[#274072]
-	hover:from-[#99B3CC] dark:hover:from-[#416BBE]
+	hover:from-[#99B3CC] dark:hover:from-[#345598]
     transition duration-200 ease-out
 	hover:cursor-pointer
 `;

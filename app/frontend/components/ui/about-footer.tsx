@@ -8,7 +8,7 @@ const aboutStyles = `
 
 export default function AboutFooter() {
   return (
-    <footer className="bg-[#8da6d8] dark:border-[#1b2a40] dark:bg-[#0b1220]">
+    <footer className="bg-[#8da6d8] dark:bg-[#0b1220]">
       <p className={aboutStyles}>
         Built by&nbsp; 
         <Link href="/about" className="text-[#1f5bff] underline hover:no-underline dark:text-[#6b9bff]">

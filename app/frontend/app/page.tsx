@@ -12,11 +12,11 @@ const steps = [
 
 const buttonStyles = `
   inline-flex items-center 
-  border-l-6 border-[#1a2b4c] dark:border-[#a9c4ff] 
+  border-l-6 border-[#345598] dark:border-[#a9c4ff] 
   bg-transparent bg-linear-135
   from-[#8da6d8] dark:from-[#274072]
-  hover:from-[#6788cb] dark:hover:from-[#416BBE]
-  text-[120%] font-semibold text-[#1a2b4c] dark:text-[#a9c4ff] 
+  hover:from-[#6788cb] dark:hover:from-[#345598]
+  text-[120%] font-semibold text-[#345598] dark:text-[#a9c4ff] 
   my-4 ml-[10dvw] mr-[20dvw] pl-5 pr-[20dvw] py-3 
   hover:pr-[30dvw] hover:mr-[10dvw] hover:translate-x-1
   hover:cursor-pointer

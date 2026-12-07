@@ -30,7 +30,7 @@ const OPEN_PATH_COLOR = "lime";
 const CLOSED_PATH_COLOR = "red";
 // red like /viewer
 
-const HUMANS_ONLY_COLOR = "#f472b6";
+const HUMANS_ONLY_COLOR = "#f4f271";
 // R17.1 pink when a path is open but restricted for robots (humans only)
 
 const ROUTE_COLOR = "deepskyblue";

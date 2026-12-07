@@ -31,6 +31,6 @@ export function applySegmentAction(state: SegmentState, action: SegmentAction): 
 /** Plain words for the operator screen, e.g. "Closed . humans only". */
 export function describeSegmentState(state: SegmentState): string {
   const open = state.availability === "open" ? "Open" : "Closed";
-  const robots = state.robot_access === "allowed" ? "robots allowed" : "humans only";
-  return `${open} . ${robots}`;
+  const robots = state.robot_access === "allowed" ? "Robots Allowed" : "Restrict Robots";
+  return `${open} | ${robots}`;
 }

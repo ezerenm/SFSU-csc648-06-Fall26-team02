@@ -31,6 +31,28 @@ type RobotGoToPanelProps = {
     // the signed in operator's token, empty if they cant send
 };
 
+const buttonStyles = `
+	font-semibold
+    text-[120%] text-[#345598] dark:text-[#a9c4ff] 
+	w-full px-4 py-2.5
+	bg-transparent bg-linear-135
+	from-[#6788cb] dark:from-[#274072]
+	hover:from-[#416bbe] dark:hover:from-[#345598]
+    transition duration-200 ease-out
+	hover:cursor-pointer
+`;
+
+const selectStyles = `
+    border border-white/20 
+    font-bold text-black dark:text-white
+    bg-white/10 
+    hover:bg-white/20
+    px-3 py-2
+`;
+const optionStyles = `
+    text-gray-900
+`;
+
 export default function RobotGoToPanel({ mapVersionId, testPoints, robotDeviceId, accessToken }: RobotGoToPanelProps) {
 
     // Memory -------------------------
@@ -202,31 +224,36 @@ export default function RobotGoToPanel({ mapVersionId, testPoints, robotDeviceId
 
     return (
 
-        <section aria-label="Send the robot" className="space-y-2 rounded-md border border-white/20 p-3">
+        <section aria-label="Send the robot" className="space-y-2 bg-[#8da6d8] dark:bg-[#0b1220] p-3">
             {/* R5.6 Go to next point */}
 
-            <h2 className="font-semibold">Send the robot</h2>
+            <h2 className="font-semibold text-[#345598] dark:text-[#a9c4ff]">Send the robot</h2>
 
-            <p className="text-sm text-purple-200">
+            <p className="text-sm text-[#4d4d4d] dark:text-[#9fb0c6]">
                 {robotDeviceId === null ? "No robot phone is sending yet." : currentTarget ? "Going to " + currentTarget.test_point_label : "No target right now."}
             </p>
             {/* where the robot is going */}
 
-            <label className="flex flex-col gap-1 text-sm">
+            <hr className="border-[#6f91c3] dark:border-[#1b2a40] border-2 w-full"/>
+            <label className="flex flex-col gap-1 text-sm text-[#4d4d4d] dark:text-[#9fb0c6]">
                 <span>Next test point</span>
-                <select className="rounded-md border border-white/20 bg-white/10 px-3 py-2 text-white" value={pickedPointId} onChange={(event) => setChosenPointId(event.target.value)}>
-                    {panelOrderedPoints.map((onePoint) => <option key={onePoint.test_point_id} value={onePoint.test_point_id} className="text-gray-900">{onePoint.label}</option>)}
+                <select className={selectStyles} value={pickedPointId} onChange={(event) => setChosenPointId(event.target.value)}>
+                    {panelOrderedPoints.map((onePoint) => 
+                        <option key={onePoint.test_point_id} value={onePoint.test_point_id} className={optionStyles}>
+                            {onePoint.label}
+                        </option>
+                    )}
                 </select>
             </label>
             {/* preselected in order, the operator can still pick another */}
 
             <button type="button" onClick={sendRobotToPoint} disabled={goToIsSending || pickedPointId === ""}
-                className="w-full rounded-md bg-yellow-400 px-3 py-2 font-semibold text-gray-900 hover:bg-yellow-300 disabled:opacity-50">
+                className={buttonStyles}>
                 {goToIsSending ? "Sending..." : "Go to " + pickedPointLabel}
             </button>
             {/* SFSU gold */}
 
-            {goToProblemText && <p role="alert" className="text-sm font-medium text-red-300">{goToProblemText}</p>}
+            {goToProblemText && <p role="alert" className="text-sm font-medium text-[#990026] dark:text-[#ff668c]">Error: {goToProblemText}</p>}
             {/* why it failed */}
 
         </section>
