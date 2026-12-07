@@ -35,7 +35,7 @@ const td = "px-3 py-2 align-top text-sm";
 const card = "rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950";
 const field = "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
 
-export default function HomeExplorer() {
+export default function DataExplorer() {
   const [graphs, setGraphs] = useState<Record<string, Loaded<GraphResponse>>>({});
   const [mapId, setMapId] = useState<string>(MAPS[0].id);
 

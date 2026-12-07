@@ -65,8 +65,6 @@ const confPassViewTransition = (instance: ViewTransitionInstance) => {
     return () => anim.cancel();
 }
 
-// "mt-1 block w-full rounded border p-2 text-black"
-
 export default function AccountPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [memberships, setMemberships] = useState<Membership[]>([]);
@@ -104,6 +102,13 @@ export default function AccountPage() {
     return () => { active = false; };
   }, [session]);
 
+  function clearFields() {
+    setEmail("");
+    setPassword("");
+    setConfPassword("");
+    setMessage("");
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode === "signup" && password !== confPassword) {
@@ -136,7 +141,7 @@ export default function AccountPage() {
 
   return (
     <main className="mx-auto w-full max-w-lg p-6 pt-[20vh]">
-      <h1 className="text-2xl font-semiboldtext-5xl font-bold text-[#1a2b4c] dark:text-[#a9c4ff] cursor-default">
+      <h1 className="text-2xl font-bold text-[#1a2b4c] dark:text-[#a9c4ff] cursor-default">
         Account - {mode === "login" ? "Log In" : "Sign Up"}
       </h1>
       {session ? (
@@ -153,10 +158,13 @@ export default function AccountPage() {
                   </li>
                 ))}
               </ul>}
-          <Link href="/dashboard" className={buttonStyles}>
-            Continue to Dashboard
+          <Link href="/operator" className={buttonStyles}>
+            Continue to Operator Controls
           </Link>
-          <hr className="my-4" />
+          <Link href="/dashboard" className={buttonStyles}>
+            Back to Dashboard
+          </Link>
+          <hr />
           <button type="button" disabled={busy} onClick={signOut}
             className={signoutStyles}>Sign out</button>
           {adminSiteIds.length > 0 && <MembershipManager siteIds={adminSiteIds} />}
@@ -164,9 +172,10 @@ export default function AccountPage() {
       ) : (
         <form onSubmit={submit} className="mt-5 space-y-4">
           <div className="flex gap-4">
-            <button type="button" onClick={() => { setMode("login"); setMessage(""); }}
+            <button type="button" onClick={() => { 
+              startTransition( () => setMode("login")); clearFields(); }}
               aria-pressed={mode === "login"} className={tabStyles} disabled={mode !== "signup"}>Log in</button>
-            <button type="button" onClick={() => { startTransition( () => setMode("signup")); setMessage(""); }}
+            <button type="button" onClick={() => { startTransition( () => setMode("signup")); clearFields(); }}
               aria-pressed={mode === "signup"} className={tabStyles} disabled={mode !== "login"}>Sign up</button>
           </div>
           <label className="block">Email
@@ -182,7 +191,7 @@ export default function AccountPage() {
           </label>
           {  mode === "signup" &&
             <ViewTransition onEnter={confPassViewTransition} exit="auto">
-              <label className="block" hidden={mode !== "signup"}>Confirm Password
+              <label className="block">Confirm Password
                 <input type="password" required minLength={6}
                   autoComplete={mode === "signup" ? "new-password" : ""}
                   value={confPassword} onChange={(event) => setConfPassword(event.target.value)}

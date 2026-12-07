@@ -17,8 +17,8 @@ const buttonStyles = `
   from-[#8da6d8] dark:from-[#274072]
   hover:from-[#6788cb] dark:hover:from-[#416BBE]
   text-[120%] font-semibold text-[#1a2b4c] dark:text-[#a9c4ff] 
-  mx-4 my-2 px-5 pr-[20dvw] py-3
-  hover:pr-[30dvw] hover:translate-x-1
+  my-4 ml-[10dvw] mr-[20dvw] pl-5 pr-[20dvw] py-3 
+  hover:pr-[30dvw] hover:mr-[10dvw] hover:translate-x-1
   hover:cursor-pointer
   transition duration-200 ease-out
   `;
@@ -27,12 +27,14 @@ export default function Home() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-5xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.1fr_1fr] md:py-16">
+      <main className="mx-auto w-full px-4 py-12 sm:px-6 md:py-16">
         <Hero />
-        <Link href="/account" className={buttonStyles}>
+        <Link href="/dashboard" className={buttonStyles}>
           Continue
         </Link>
-
+        <Link href="/account" className={buttonStyles}>
+          Login as Operator
+        </Link>
         <div className="mx-auto w-full max-w-5xl px-4 pb-12 sm:px-6">
           <ol className="grid gap-6 border-t border-[#d5dee8] pt-8 dark:border-[#1b2a40] md:grid-cols-3">
             {steps.map((s) => (

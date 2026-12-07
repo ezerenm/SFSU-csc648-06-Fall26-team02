@@ -7,6 +7,10 @@ import LiveMap from "@/components/live/LiveMap";
 import { useGraph } from "@/components/live/useGraph";
 import { useLivePhones } from "@/components/live/useLivePhones";
 import SegmentPanel from "@/components/operator/SegmentPanel";
+import RobotGoToPanel from "@/components/operator/RobotGoToPanel";
+// R5.6 go to next point panel
+import { pickRobotPhone } from "@/lib/spatial/robotRoute";
+// R5.6 which phone is the robot
 import { listPhones } from "@/lib/spatial/livePhones";
 import { placeNamer, placesFor } from "@/lib/spatial/places";
 import { supabaseBrowser } from "@/lib/spatial/supabaseBrowser";
@@ -46,6 +50,18 @@ export default function OperatorPage() {
 
   const mayChangeSegments = role === "operator" || role === "administrator";
 
+  const robotPhoneForGoTo = pickRobotPhone(phones);
+  // R5.6 robot proxy phone
+
+  let robotDeviceForGoTo: string | null = null;
+  // R5.6 the robot phone's device id for the go to command
+
+  if (robotPhoneForGoTo !== null) {
+
+    robotDeviceForGoTo = robotPhoneForGoTo.deviceId;
+
+  }
+
   const nodeName = useMemo(
     () => placeNamer(placesFor(graph?.nodes ?? [], (graph?.destinations ?? []).filter((d) => d.is_active))),
     [graph],
@@ -73,6 +89,8 @@ export default function OperatorPage() {
             {authReady && !session && <p><Link href="/account" className="underline">Sign in</Link> to change segments.</p>}
             {authReady && session && !mayChangeSegments
               && <p>Your account does not have an operator or administrator role for this site.</p>}
+            {graph && <RobotGoToPanel mapVersionId={MAP_VERSION_ID} testPoints={graph.test_points}
+              robotDeviceId={robotDeviceForGoTo} accessToken={mayChangeSegments ? session?.access_token ?? "" : ""} />}
             <h2 className="font-semibold">Path segments</h2>
             {graph && <SegmentPanel segments={graph.segments} nodeName={nodeName}
               accessToken={mayChangeSegments ? session?.access_token ?? "" : ""} />}

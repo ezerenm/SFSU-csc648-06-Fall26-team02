@@ -59,6 +59,9 @@ import RoutePlanner from "@/components/viewer/RoutePlanner";
 import { isPhoneShownInView } from "@/lib/spatial/robotOnlyView";
 // m5 robot only view
 
+import type { RobotTarget } from "@/lib/spatial/robotGoTo";
+// R5.6 the robots current go to target
+
 import { phoneDotsFor } from "@/lib/spatial/phoneDots";
 // turns the live phones into 3d dots
 
@@ -127,6 +130,9 @@ export default function LivePage() {
 
   const [robotStartId, setRobotStartId] = useState<string | null>(null);
   // R9.2 the node the robot route starts from
+
+  const [liveRobotTarget, setLiveRobotTarget] = useState<RobotTarget | null>(null);
+  // R5.6 where the operator sent the robot, null when it has no target
 
   const [runIsActive, setRunIsActive] = useState(false);
   // R12.3 true between Start and Stop
@@ -416,6 +422,57 @@ export default function LivePage() {
   const robotArrived = robotTrackingColor === "green" && robotSpot !== null && robotDestinationNode !== null &&
     distance(robotDestinationNode.position, robotSpot) <= ARRIVED_M;
   // same arrival rule as the visitor
+
+  const robotIdForLiveTarget = robotPhone === null ? null : robotPhone.deviceId;
+  // R5.6 the robot phone we ask about
+
+  useEffect(() => {
+    // R5.6 asks for the robots go to target every 3 seconds
+
+    if (robotIdForLiveTarget === null) {
+
+      return;
+
+    }
+    // no robot phone sonothing to ask
+
+    const robotIdToAsk = robotIdForLiveTarget;
+
+    async function readLiveRobotTarget() {
+
+      const liveTargetResponse = await fetch("/api/robot-commands?device_id=" + encodeURIComponent(robotIdToAsk) + "&map_version_id=" + MAP_VERSION_ID);
+      // the public route for the live map
+
+      if (!liveTargetResponse.ok) {
+
+        return;
+
+      }
+      // try again
+
+      const liveTargetAnswer = await liveTargetResponse.json();
+
+      setLiveRobotTarget(liveTargetAnswer.command ?? null);
+      // null after the robot arrives
+
+      if (liveTargetAnswer.command) {
+
+        setRobotDestinationId(liveTargetAnswer.command.destination_id);
+        // the robot route follows the operators target
+
+      }
+    }
+
+    void readLiveRobotTarget();
+    // ask once
+
+    const liveTargetTimer = setInterval(readLiveRobotTarget, 3000);
+    // then ask every 3 seconds
+
+    return () => clearInterval(liveTargetTimer);
+    // stop asking when the page is closed
+
+  }, [robotIdForLiveTarget]);
 
   // Robot route end ------------------
 
@@ -710,6 +767,8 @@ export default function LivePage() {
 
                               </span>
                               {/* Noah's run api */}
+
+                              {liveRobotTarget && <span className="font-semibold text-orange-300">Robot going to {liveRobotTarget.test_point_label}</span>}
 
                               {runProblemText && <span role="alert" className="font-medium text-red-300">{runProblemText}</span>}
                               {/* R11.1, why Start or Stop failed */}
