@@ -15,6 +15,7 @@ import { listPhones } from "@/lib/spatial/livePhones";
 import { placeNamer, placesFor } from "@/lib/spatial/places";
 import { supabaseBrowser } from "@/lib/spatial/supabaseBrowser";
 import { ACTIVE_MAP } from "@/lib/spatial/activeMap";
+import AboutFooter from "@/components/ui/about-footer";
 
 const MAP_VERSION_ID = ACTIVE_MAP.mapVersionId;
 
@@ -96,6 +97,7 @@ export default function OperatorPage() {
           </section>
         </div>
       </main>
+      <AboutFooter />
     </div>
   );
 }
