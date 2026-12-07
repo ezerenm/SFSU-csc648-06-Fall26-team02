@@ -25,7 +25,7 @@ export default function Hero() {
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-8 text-[#44546a] dark:text-[#9fb0c6]">
             SpatialOS uses Niantic Spatial&apos;s visual positioning to find a phone inside a scanned room,
-            then routes people and robots through it. It runs today in SFSU room HSS 349.
+            then routes people and robots through it. It runs today in SFSU room SEIC 210.
           </p>
         </div>
 

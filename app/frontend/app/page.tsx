@@ -4,7 +4,7 @@ import AboutFooter from "@/components/ui/about-footer";
 
 const steps = [
   { title: "Scan the room once", body: "A Scaniverse scan becomes a map the phone can recognize." },
-  { title: "Locate the phone", body: "The iPhone app matches its camera to that map using Niantic Spatial's visual positioning. In HSS 349 it locates itself from every corner in under 10 seconds." },
+  { title: "Locate the phone", body: "The iPhone app matches its camera to that map using Niantic Spatial's visual positioning. In HSS 349, our first test room, it locates itself from every corner in under 10 seconds." },
   { title: "Route to anywhere", body: "Pick a destination and the shortest open path is drawn on the live map, with distance and steps." },
 ];
 
