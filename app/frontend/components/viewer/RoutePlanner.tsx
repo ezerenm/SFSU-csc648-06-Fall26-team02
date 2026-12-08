@@ -8,6 +8,7 @@ import SceneViewer, { type ModelStatus } from './SceneViewer';
 // 3d viewer
 
 import type { PhoneDot } from '@/lib/spatial/phoneDots';
+import type { Xz } from '@/lib/spatial/liveRoute';
 // one dot per live phone
 
 import type { Profile, RouteRequest, RouteResponse, RouteStep} from '@/lib/spatial/contracts';
@@ -60,6 +61,9 @@ type RoutePlannerProps = {
     // the simulated robot's route from /live
 
     capturingDeviceId?: string | null;
+
+    trailPoints?: Xz[];
+    // M5 the robot phone's saved samples during the run
     // R12.3 phone capturing during a run from /live
 
     robotOnly?: boolean;
@@ -67,7 +71,7 @@ type RoutePlannerProps = {
 
 };
 
-export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDeviceId, robotOnly }: RoutePlannerProps) {
+export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDeviceId, robotOnly, trailPoints }: RoutePlannerProps) {
     // viewer screen is here
 
     // Memory -------------------------
@@ -268,6 +272,8 @@ export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDevi
                 robotRouteSteps={robotRouteSteps}
 
                 capturingDeviceId={capturingDeviceId}
+
+                trailPoints={trailPoints}
 
                 />
             </div>

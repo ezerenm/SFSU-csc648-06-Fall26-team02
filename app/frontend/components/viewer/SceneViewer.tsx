@@ -22,6 +22,8 @@ import { buildGraph } from './drawGraph';
 // makes the dots, lines, and labels
 
 import { buildRoute } from './drawRoute';
+import { buildTrail } from './drawTrail';
+import type { Xz } from '@/lib/spatial/liveRoute';
 // makes the route tubes
 
 import { buildCaptureRing, buildPhoneDots, ringPulse } from './drawPhones';
@@ -43,6 +45,7 @@ const NO_PHONE_DOTS: PhoneDot[] = [];
 // a shared empty list for when no phones are passed in
 
 const NO_ROUTE_STEPS: RouteStep[] = [];
+const NO_TRAIL: Xz[] = [];
 // one shared empty route if no robot route is passed in
 
 const ROBOT_ROUTE_COLOR = 'orange';
@@ -96,6 +99,9 @@ type SceneViewerProps = {
     capturingDeviceId?: string | null;
     // R12.3
 
+    trailPoints?: Xz[];
+    // M5 the robot phone's saved samples during the run
+
 
 };
 
@@ -104,7 +110,7 @@ type SceneViewerProps = {
 // VIEWER --------------------------------------------------------------------
 
 
-export default function SceneViewer({ modelUrl, splatUrl = null, floorY, onModelStatus, nodes, segments, destinations, routeSteps, routeColor, phoneDots = NO_PHONE_DOTS, robotRouteSteps = NO_ROUTE_STEPS, capturingDeviceId = null }: SceneViewerProps) {
+export default function SceneViewer({ modelUrl, splatUrl = null, floorY, onModelStatus, nodes, segments, destinations, routeSteps, routeColor, phoneDots = NO_PHONE_DOTS, robotRouteSteps = NO_ROUTE_STEPS, capturingDeviceId = null, trailPoints = NO_TRAIL }: SceneViewerProps) {
     // The 3d viewer
     // React will run this 
 
@@ -661,6 +667,32 @@ export default function SceneViewer({ modelUrl, splatUrl = null, floorY, onModel
         };
 
     }, [robotRouteSteps, segments, floorY, sceneVersion]);
+
+    // DRAWING THE ROBOT TRAIL ------------------------------------------------
+
+    useEffect(() => {
+        // M5 runs when a new sample is saved for the robot phone
+
+        const scene = sceneRef.current;
+        if (scene === null || trailPoints.length === 0) return;
+
+        const trail = buildTrail(trailPoints, floorY);
+        if (trail === null) return;
+        scene.add(trail);
+
+        return () => {
+            scene.remove(trail);
+            trail.traverse((child) => {
+                if (child instanceof THREE.Points || child instanceof THREE.Line) {
+                    child.geometry.dispose();
+                    (child.material as THREE.Material).dispose();
+                }
+            });
+        };
+
+    }, [trailPoints, floorY, sceneVersion]);
+
+    // DRAWING THE ROBOT TRAIL end --------------------------------------------
 
     // DRAWING CAPTURE RING ---------------------------------------------------
 
