@@ -38,13 +38,16 @@ const COLUMNS = "grid grid-cols-[var(--label)_1fr_var(--value)] items-center gap
 type ChartSpec = { metric: ChartMetric; title: string; note: string; samplesWord: string };
 const CHARTS: ChartSpec[] = [
   {
-    metric: "success_rate", title: "Success rate",
-    note: "Completed attempts that localized.", samplesWord: "attempts",
+    metric: "success_rate", title: "How often VPS found the phone (success rate)",
+    note: "Share of finished tries at the mark that localized. Higher is better.", samplesWord: "attempts",
   },
-  { metric: "median_latency_s", title: "Median time to localize", note: "Successful attempts only.", samplesWord: "successes" },
   {
-    metric: "median_error_m", title: "Median horizontal error",
-    note: "Distance from the measured test point mark, verified samples only.",
+    metric: "median_latency_s", title: "How long it took (median time to localize)",
+    note: "Seconds from the start of a try to the first position, successful tries only. Lower is better.", samplesWord: "successes",
+  },
+  {
+    metric: "median_error_m", title: "How far off it was at the mark (median error)",
+    note: "Distance between where VPS put the phone and the tape mark, verified tries only. Lower is better.",
     samplesWord: "verified samples",
   },
 ];
