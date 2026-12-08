@@ -24,11 +24,20 @@ using UnityEngine.Networking;
 //
 // The scene reloads on every try, so the try in progress, the counters and the queue are
 // kept in files in the app's data folder.
+//
+// R5.6 Go to next point: the phone polls GET /api/robot-commands/current every 2 s. While the
+// operator's target is pending, the screen shows "Go to <test point>" and the next try is
+// recorded at that point. The server closes the target when that attempt is saved.
 public class AttemptRecorder : MonoBehaviour
 {
     [Serializable] public class Config { public string base_url; public string device_token; public string map_version_id; public string device_id; public string data_origin; }
 
     [Serializable] public class TestPoint { public string label; public string test_point_id; }
+
+    // R5.6: the operator's target. JsonUtility can't read null, so "command": null
+    // comes back as an empty Command (no command_id).
+    [Serializable] public class Command { public string command_id, map_version_id, test_point_id, test_point_label, issued_at, status; }
+    [Serializable] public class CommandReply { public Command command; }
 
     // What the phone sends. Empty strings mean "none" (JsonUtility can't write null).
     [Serializable] public class Body
@@ -55,6 +64,7 @@ public class AttemptRecorder : MonoBehaviour
     [SerializeField] private string _sdkVersion = "NSDK 4.1.0";
     [SerializeField] private string _conditionLabel = "HSS 349 class";
     [SerializeField] private float _retrySeconds = 2f;
+    [SerializeField] private float _commandPollSeconds = 2f; // R5.6: how often to ask for the operator's target
     private const float PoseWaitSeconds = 3f; // after a success, wait this long at most for a pose sample
     [SerializeField] private TestPoint[] _points =
     {
@@ -75,6 +85,10 @@ public class AttemptRecorder : MonoBehaviour
     private bool _awaitingPose; // success seen, waiting for the uploader's next valid sample
     private string _lastError = "";
     private GUIStyle _style, _buttonStyle;
+    private Command _command;        // R5.6: pending operator target, null when there is none
+    private bool _polling;
+    private float _pollAt;           // 0, so the first poll runs right after each scene reload
+    private string _commandError = "";
 
     private void Start()
     {
@@ -136,6 +150,9 @@ public class AttemptRecorder : MonoBehaviour
         bool posesThrough = _uploader == null || _uploader.Waiting == 0;
         if (!_busy && posesThrough && _state.queue.Count > 0 && Time.unscaledTime >= _retryAt)
             StartCoroutine(SendOldest());
+
+        // R5.6: ask the server for the operator's target.
+        if (!_polling && Time.unscaledTime >= _pollAt) StartCoroutine(PollCommand());
     }
 
     private void StartTry()
@@ -222,6 +239,49 @@ public class AttemptRecorder : MonoBehaviour
         _busy = false;
     }
 
+    // R5.6: GET /api/robot-commands/current with the same device token as the uploads.
+    // No arrival request: the server closes the command when a try at that test point,
+    // started after the command was issued, is saved (success, timeout or cancel).
+    private IEnumerator PollCommand()
+    {
+        _polling = true;
+        string url = _cfg.base_url.TrimEnd('/') + "/api/robot-commands/current?device_id="
+            + UnityWebRequest.EscapeURL(_cfg.device_id);
+        using (var req = UnityWebRequest.Get(url))
+        {
+            req.SetRequestHeader("x-device-token", _cfg.device_token);
+            req.timeout = 5;
+            yield return req.SendWebRequest();
+            if (req.result == UnityWebRequest.Result.Success)
+            {
+                Command cmd = null;
+                string error = "";
+                try { cmd = JsonUtility.FromJson<CommandReply>(req.downloadHandler.text)?.command; }
+                catch (Exception) { error = "go to: bad reply"; }
+                _command = cmd != null && !string.IsNullOrEmpty(cmd.command_id) ? cmd : null;
+                _commandError = error;
+                if (_command != null) ApplyCommand(_command);
+            }
+            // On a network error keep the last target on screen, so it doesn't flicker.
+            else _commandError = $"go to: {req.responseCode} {req.error}";
+        }
+        _pollAt = Time.unscaledTime + _commandPollSeconds;
+        _polling = false;
+    }
+
+    // Point the next try at the operator's target. Never change the point during a try:
+    // that try is saved at its own point, and the new target applies to the next try.
+    private void ApplyCommand(Command cmd)
+    {
+        if (cmd.map_version_id != _cfg.map_version_id) { _commandError = "go to: target is on another map"; return; }
+        int index = Array.FindIndex(_points, p => p.test_point_id == cmd.test_point_id);
+        if (index < 0) { _commandError = "go to: target is not one of this phone's test points"; return; }
+        if (_state.pending || _state.running || index == _state.point) return;
+        _state.point = index;
+        _state.tryNumber = 1;
+        SaveState();
+    }
+
     private static string Iso(DateTime utc) =>
         utc.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
 
@@ -253,9 +313,12 @@ public class AttemptRecorder : MonoBehaviour
         string line;
         if (_state.running) line = $"try: {point}  run {_state.run}  try {_state.tryNumber}  running {(DateTime.UtcNow - _startedUtc).TotalSeconds:F0} s";
         else if (_state.pending) line = $"try: {point}  run {_state.run}  try {_state.tryNumber}  pick the site to start";
-        else line = $"go to: {point}  run {_state.run}  try {_state.tryNumber}";
+        else if (_command != null) line = $"Go to {_command.test_point_label}  (operator)  run {_state.run}  try {_state.tryNumber}";
+        else line = $"next: {point}  (no operator target)  run {_state.run}  try {_state.tryNumber}";
         line += $"\nsent {_state.sent}  waiting {_state.queue.Count}  dropped {_state.dropped}"
-            + (_lastError.Length > 0 ? $"  ({_lastError})" : "");
+            + (_lastError.Length > 0 ? $"  ({_lastError})" : "")
+            + (_commandError.Length > 0 ? $"  ({_commandError})" : "");
+        _style.normal.textColor = _command != null ? new Color(1f, 0.6f, 0.1f) : Color.green; // R5.6: orange = operator target
         GUI.Label(new Rect(20, 780, 1100, 120), line, _style);
         if (_cfg == null) return; // config missing or synthetic: show the reason, no buttons
 
