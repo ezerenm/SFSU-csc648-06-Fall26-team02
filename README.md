@@ -201,7 +201,7 @@ As of release #117 (November 22, 2026), from the [M4 report](milestones/M4):
 
 | Page | What it shows | Access |
 |---|---|---|
-| `/` | Home: list and search localization attempts, destinations and path segments | Public |
+| `/` | Home: the pilot story, a 3D model of the room with each test point in its health color, live results per test point, key terms and links to every page | Public |
 | `/viewer` | 3D scan with nodes, segments, destinations, routes and phones | Public |
 | `/live` | Live map: phones with status chips, visitor and simulated robot routes, rerouting, capture status | Public |
 | `/health` | Health per test point and **Explain with AI** | Public |
