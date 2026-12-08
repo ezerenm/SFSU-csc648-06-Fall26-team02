@@ -42,7 +42,7 @@ export default function Hero({ points }: { points: PilotPoint[] }) {
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-8 text-[#44546a] dark:text-[#9fb0c6]">
           SpatialOS tests Niantic&apos;s visual positioning at tape-measured points in a real room. A phone
-          stands in for a delivery robot, so the robot that comes later knows where it can rely on its
+          stands in for a robot, so the robot that comes later knows where it can rely on its
           position, and where it can&apos;t.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">

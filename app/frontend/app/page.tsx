@@ -10,21 +10,29 @@ const steps = [
   { title: "Measure at the mark", body: "At the test point the phone records a try. The server measures the error against the tape mark and updates the color. Gemini explains the results, with every number checked." },
 ];
 
-const terms = [
-  { term: "Test point", body: "A tape-measured mark on the floor. The phone stands on it, so we know exactly where it really is." },
-  { term: "Localization try", body: "One attempt to find the phone with Niantic VPS. It ends as localized, timed out (no position in 30 s) or cancelled." },
+const terms: { term: string; body: string; list?: string[] }[] = [
+  { term: "Test point", body: "A mark taped on the floor at a measured spot. The phone is placed on the mark, so its true position is known." },
+  { term: "Localization try", body: "One attempt to find the phone with Niantic VPS. It ends as localized, timed out (no position in 30 s), or cancelled." },
   { term: "Error", body: "The distance between where VPS puts the phone and the tape mark. This is the accuracy number." },
-  { term: "Health color", body: "Green: 80% or more localized and a median error of 1 m or less. Red: under 60% or over 1.5 m. Yellow: in between. Gray: not enough tries yet." },
-  { term: "Simulated robot", body: "A phone carried along the robot's route. There is no real robot yet; it collects the same data a robot would." },
+  {
+    term: "Health color", body: "Each test point gets one color from its tries:",
+    list: [
+      "Green: 80% or more localized, median error 1 m or less",
+      "Yellow: in between",
+      "Red: under 60% localized, or median error over 1.5 m",
+      "Gray: not enough tries yet (10 tries, 5 measured errors)",
+    ],
+  },
+  { term: "Simulated robot", body: "A phone carried along the robot's route. There is no real robot yet; the phone collects the same data a robot would." },
   { term: "Off route and delay", body: "Off route: how far the robot is from its planned route. Delay: the time from the phone taking a position to the server saving it." },
 ];
 
 const pages = [
-  { href: "/live", title: "Live map", body: "The robot phone, its route, trail, off route, delay and arrival error, live." },
-  { href: "/viewer", title: "3D viewer", body: "The scanned room in 3D with paths, destinations and routes." },
-  { href: "/health", title: "Localization health", body: "Charts and colors per test point, and Explain with AI." },
-  { href: "/data", title: "Data browser", body: "Search every try, path segment and destination." },
-  { href: "/operator", title: "Operator", body: "Send the robot to a test point, close paths, review failures." },
+  { href: "/live", title: "Live map", body: "Watch the robot phone live: its route, trail, distance off route, delay, and arrival error." },
+  { href: "/viewer", title: "3D viewer", body: "The scanned room in 3D with paths, destinations, and routes." },
+  { href: "/health", title: "Localization health", body: "Charts and colors per test point, plus Explain with AI." },
+  { href: "/data", title: "Data browser", body: "Search every try, path segment, and destination." },
+  { href: "/operator", title: "Operator", body: "Send the robot to a test point, close paths, and review failures." },
   { href: "/about", title: "About the team", body: "CSC 648 Team 02 at San Francisco State University." },
 ];
 
@@ -57,7 +65,14 @@ export default function Home() {
             {terms.map((item) => (
               <div key={item.term} className={card}>
                 <dt className="font-semibold text-[#1f5bff] dark:text-[#a9c4ff]">{item.term}</dt>
-                <dd className={"mt-2 text-sm leading-6 " + muted}>{item.body}</dd>
+                <dd className={"mt-2 text-sm leading-6 " + muted}>
+                  {item.body}
+                  {item.list && (
+                    <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                      {item.list.map((line) => <li key={line}>{line}</li>)}
+                    </ul>
+                  )}
+                </dd>
               </div>
             ))}
           </dl>
