@@ -43,12 +43,19 @@ const ROBOT_ROUTE_COLOR = "orange";
 const NODE_COLOR = "white";
 // node
 
-const LABEL_COLOR = "#e9d5ff";
-// place names = light purple
-// lighter shade of purple to pop against purple SFSU background
-
 const SFSU_GOLD = "#facc15"
 // SFSU gold, same as viewers find route button
+
+const nodeLabelStyles = `
+    fill-[#2c426d] dark:fill-[#b4c9e4]
+    hover:fill-[#101828] hover:dark:fill-[#e6edf6]
+    text-[0.4px]
+    hover:text-shadow-[#e6edf6] hover:dark:text-shadow-[#101828]
+    hover:font-semibold 
+    cursor-default hover:z-50
+    transition duration-200 ease-out
+`;
+
 
 // STYLING end ----------------------------------------------------------------
 
@@ -182,8 +189,10 @@ export default function LiveMap({ graph, phones, nowMs, routePoints, robotRouteP
     return (
 
         <svg
-            viewBox={"0 0 " + mapWidth + " " + mapHeight} className="w-full rounded-lg border border-white/20 bg-purple-900/80"
-            style={{ aspectRatio: mapWidth + " / " + mapHeight }} overflow = "visible" role="img" aria-label="Top down map including live phone positions"
+            viewBox={"0 0 " + mapWidth + " " + mapHeight} 
+            className="w-full rounded-lg border border-[#c9d4e0] dark:border-[#22344d] bg-[#7da1e8] dark:bg-[#0f2857]"
+            style={{ aspectRatio: mapWidth + " / " + mapHeight }} overflow = "visible" role="img" 
+            aria-label="Top down map including live phone positions"
         >
         {/* one unit in viewBox is equal to one meter */}
         {/* purple box like /viewer */}
@@ -227,12 +236,12 @@ export default function LiveMap({ graph, phones, nowMs, routePoints, robotRouteP
             {nodes.map((node) => (
                 // every node
 
-                <g key={node.node_id}>
+                <g key={node.node_id} className={nodeLabelStyles}>
 
                     <circle cx={toScreenX(node.position.x_m)} cy={toScreenY(node.position.z_m)} r={0.2} fill={NODE_COLOR} />
                     {/* small white dot */}
 
-                    <text x={toScreenX(node.position.x_m) + 0.3} y={toScreenY(node.position.z_m) - 0.3} fontSize={0.4} fill={LABEL_COLOR}>
+                    <text x={toScreenX(node.position.x_m) + 0.3} y={toScreenY(node.position.z_m) - 0.3}>
                         {nodeName(node.node_id)}
                     </text>
                     {/* placing name next to node */}

@@ -48,6 +48,7 @@ const selectStyles = `
     bg-white/10 
     hover:bg-white/20
     px-3 py-2
+    transition duration-200 ease-out
 `;
 const optionStyles = `
     text-gray-900
