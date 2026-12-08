@@ -179,6 +179,13 @@ public class AttemptRecorder : MonoBehaviour
         _awaitingPose = false;
         _state.pending = false;
         _state.tryNumber++;
+        if (outcome == "success")
+        {
+            // walk to the next point; after the last point a new run starts at TP1
+            _state.point = (_state.point + 1) % _points.Length;
+            if (_state.point == 0) _state.run++;
+            _state.tryNumber = 1;
+        }
         SaveState();
     }
 
@@ -246,21 +253,18 @@ public class AttemptRecorder : MonoBehaviour
         string line;
         if (_state.running) line = $"try: {point}  run {_state.run}  try {_state.tryNumber}  running {(DateTime.UtcNow - _startedUtc).TotalSeconds:F0} s";
         else if (_state.pending) line = $"try: {point}  run {_state.run}  try {_state.tryNumber}  pick the site to start";
-        else line = $"try: {point}  run {_state.run}  next try {_state.tryNumber}";
+        else line = $"go to: {point}  run {_state.run}  try {_state.tryNumber}";
         line += $"\nsent {_state.sent}  waiting {_state.queue.Count}  dropped {_state.dropped}"
             + (_lastError.Length > 0 ? $"  ({_lastError})" : "");
         GUI.Label(new Rect(20, 780, 1100, 120), line, _style);
         if (_cfg == null) return; // config missing or synthetic: show the reason, no buttons
 
         bool busyTry = _state.running || _state.pending;
+        // Only Start and Cancel. The point moves to the next TP by itself after a success.
         GUI.enabled = !busyTry;
-        if (GUI.Button(new Rect(20, 910, 200, 110), "< TP", _buttonStyle)) ChangePoint(-1);
-        if (GUI.Button(new Rect(230, 910, 200, 110), "TP >", _buttonStyle)) ChangePoint(1);
-        if (GUI.Button(new Rect(440, 910, 200, 110), "Run -", _buttonStyle)) ChangeRun(-1);
-        if (GUI.Button(new Rect(650, 910, 200, 110), "Run +", _buttonStyle)) ChangeRun(1);
-        if (GUI.Button(new Rect(20, 1030, 400, 120), "Start try", _buttonStyle)) StartTry();
+        if (GUI.Button(new Rect(20, 910, 400, 120), "Start try", _buttonStyle)) StartTry();
         GUI.enabled = busyTry;
-        if (GUI.Button(new Rect(440, 1030, 400, 120), "Cancel try", _buttonStyle))
+        if (GUI.Button(new Rect(440, 910, 400, 120), "Cancel try", _buttonStyle))
         {
             if (_state.running) Finish("cancelled", "Cancelled on the phone", DateTime.UtcNow);
             else { _state.pending = false; SaveState(); } // site never picked: nothing to save
