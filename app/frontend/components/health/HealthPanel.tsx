@@ -8,6 +8,7 @@ import { HSS349_V3, SEIC210_V1 } from "@/lib/spatial/activeMap";
 import type { HealthStatus } from "@/lib/spatial/health";
 import type { HealthPointView } from "@/lib/spatial/healthSummary";
 import HealthCharts from "./HealthCharts";
+import MovingAccuracy from "./MovingAccuracy";
 
 // Same hand-listed maps as the home page. Real maps use live attempts, the demo map uses simulated ones.
 const MAPS = [
@@ -127,6 +128,8 @@ export default function HealthPanel() {
       </div>
 
       {points && points.length > 0 && <HealthCharts points={points} />}
+
+      {map.mode === "live" && <MovingAccuracy mapVersionId={map.id} />}
 
       {points && points.length > 0 && (
         <section className={`${card} space-y-3`}>
