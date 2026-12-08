@@ -82,18 +82,18 @@ export default function MembershipManager({ siteIds }: { siteIds: string[] }) {
       <p>Ask the person to sign up, then use the account ID shown on their account page.</p>
       <label className="block">Site
         <select value={siteId} onChange={(event) => setSiteId(event.target.value)}
-          className="mt-1 block w-full rounded border p-2 text-black">
+          className="mt-1 block w-full rounded border bg-white p-2 text-black">
           {siteIds.map((id) => <option key={id} value={id}>{siteNames[id] ?? id}</option>)}
         </select>
       </label>
       <form onSubmit={save} className="space-y-3">
         <label className="block">User account ID
           <input required value={userId} onChange={(event) => setUserId(event.target.value)}
-            className="mt-1 block w-full rounded border p-2 text-black" />
+            className="mt-1 block w-full rounded border bg-white p-2 text-black" />
         </label>
         <label className="block">Role
           <select value={role} onChange={(event) => setRole(event.target.value as (typeof ROLES)[number])}
-            className="mt-1 block w-full rounded border p-2 text-black">
+            className="mt-1 block w-full rounded border bg-white p-2 text-black">
             {ROLES.map((value) => <option key={value} value={value}>{value}</option>)}
           </select>
         </label>
@@ -102,7 +102,7 @@ export default function MembershipManager({ siteIds }: { siteIds: string[] }) {
           Active
         </label>
         <button type="submit" disabled={busy}
-          className="rounded bg-purple-800 px-4 py-2 text-white disabled:opacity-50">
+          className="rounded bg-[#1f5bff] px-4 py-2 text-white disabled:opacity-50">
           {busy ? "Saving…" : "Save role"}
         </button>
       </form>

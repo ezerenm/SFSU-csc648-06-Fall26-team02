@@ -110,7 +110,7 @@ function BarChart({ spec, points, showDevice }: { spec: ChartSpec; points: Healt
 
                 {/* Hover / focus tooltip */}
                 <div role="tooltip"
-                  className="pointer-events-none absolute bottom-full left-[calc(var(--label)+0.75rem)] z-10 mb-1 hidden w-max max-w-xs rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs shadow-md group-hover:block group-focus:block dark:border-zinc-700 dark:bg-zinc-900">
+                  className="pointer-events-none absolute bottom-full left-[calc(var(--label)+0.75rem)] z-10 mb-1 hidden w-max max-w-xs rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs shadow-md group-hover:block group-focus:block dark:border-[#2a3d5a] dark:bg-[#0b1220]">
                   <p className="font-semibold">{row.label}{row.device_id && <span className="font-normal text-zinc-500"> · {row.device_id}</span>}</p>
                   <p>{spec.title}: <span className="font-medium tabular-nums">{value}</span></p>
                   <p className="text-zinc-500">
@@ -148,7 +148,7 @@ export default function HealthCharts({ points }: { points: HealthPointView[] }) 
     || point.results.some((r) => r.attempt_count < HEALTH_RULES.minAttempts || r.valid_error_count < HEALTH_RULES.minValidErrors));
 
   return (
-    <section className={`space-y-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950 ${SERIES_VARS}`}>
+    <section className={`space-y-6 rounded-lg border border-zinc-200 bg-white p-4 dark:border-[#1b2a40] dark:bg-[#0f1a2e] ${SERIES_VARS}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 className="font-semibold">Charts per test point</h2>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400">
