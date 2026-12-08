@@ -5,7 +5,7 @@ import TeamGlance from "@/components/team/TeamGlance";
 
 const steps = [
   { title: "Scan the room once", body: "A Scaniverse scan becomes a map Niantic VPS can recognize, and the 3D model shown above." },
-  { title: "Send the robot to a test point", body: "An operator clicks Go to TP2. The robot phone shows the target and walks there along its route." },
+  { title: "Send the robot to a test point", body: "An operator clicks Go to B. The robot phone shows the target and walks there along its route." },
   { title: "Collect on the way", body: "Every position the phone sends is saved as a trail on the live map, with how far it is off route and how fresh the data is." },
   { title: "Measure at the mark", body: "At the test point the phone records a try. The server measures the error against the tape mark and updates the color. Gemini explains the results, with every number checked." },
 ];
