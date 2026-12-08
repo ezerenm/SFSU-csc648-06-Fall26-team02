@@ -6,6 +6,9 @@ import type { GraphNode, GraphResponse } from "@/lib/spatial/contracts";
 // graph shapes from the API
 
 import type { Xz } from "@/lib/spatial/liveRoute";
+
+import { TRAIL_COLOR } from "@/lib/spatial/robotTrail";
+// M5 robot trail, same fuchsia as the 3d view
 // a point on the floor
 // x_m, z)m
 
@@ -84,6 +87,9 @@ type LiveMapProps = {
 
     capturingDeviceId?: string | null;
     // R12.3 the phone that is currently capturing will get a ring around it as a signifier
+
+    trailPoints?: Xz[];
+    // M5 the robot phone's saved samples during the run, fuchsia dots
 }
 
 // The Data end ---------------------------------------------------------------
@@ -116,7 +122,7 @@ function getDeviceColor(deviceType: DeviceType): string {
 
 // The Map --------------------------------------------------------------------
 
-export default function LiveMap({ graph, phones, nowMs, routePoints, robotRoutePoints, destinationNode, attachLine, highlightedDeviceId, capturingDeviceId }: LiveMapProps ) {
+export default function LiveMap({ graph, phones, nowMs, routePoints, robotRoutePoints, destinationNode, attachLine, highlightedDeviceId, capturingDeviceId, trailPoints }: LiveMapProps ) {
 
     const nodes = graph.nodes;
     // every node on the map
@@ -182,7 +188,7 @@ export default function LiveMap({ graph, phones, nowMs, routePoints, robotRouteP
     return (
 
         <svg
-            viewBox={"0 0 " + mapWidth + " " + mapHeight} className="w-full rounded-lg border border-white/20 bg-purple-900/80"
+            viewBox={"0 0 " + mapWidth + " " + mapHeight} className="w-full rounded-lg border border-white/20 bg-[#0f1a2e]/90"
             style={{ aspectRatio: mapWidth + " / " + mapHeight }} overflow = "visible" role="img" aria-label="Top down map including live phone positions"
         >
         {/* one unit in viewBox is equal to one meter */}
@@ -223,6 +229,23 @@ export default function LiveMap({ graph, phones, nowMs, routePoints, robotRouteP
                 // R9.2 orange dashed robot route, drawn on top so both routes show when they share a path
 
             )}
+
+            {trailPoints && trailPoints.length > 1 && (
+
+                <polyline
+                    points={trailPoints.map((point) => toScreenX(point.x_m) + "," + toScreenY(point.z_m)).join(" ")}
+                    fill="none" stroke={TRAIL_COLOR} strokeWidth={0.05} strokeOpacity={0.7} strokeLinecap="round" strokeLinejoin="round"
+                />
+                // M5 thin line through the robot's saved samples
+
+            )}
+
+            {trailPoints && trailPoints.map((point, index) => (
+
+                <circle key={index} cx={toScreenX(point.x_m)} cy={toScreenY(point.z_m)} r={0.08} fill={TRAIL_COLOR} />
+                // M5 one dot per saved sample
+
+            ))}
 
             {nodes.map((node) => (
                 // every node

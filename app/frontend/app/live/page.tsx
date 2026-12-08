@@ -59,6 +59,15 @@ import RoutePlanner from "@/components/viewer/RoutePlanner";
 import { isPhoneShownInView } from "@/lib/spatial/robotOnlyView";
 // m5 robot only view
 
+import type { RobotTarget } from "@/lib/spatial/robotGoTo";
+
+import { useRobotTrail } from "@/components/live/useRobotTrail";
+// M5 the robot's saved samples and its newest attempt
+
+import { delaySeconds, delayTone, describeArrival, medianDelaySeconds, offRoute, TRAIL_COLOR, trailStart, walkedMeters, type Tone } from "@/lib/spatial/robotTrail";
+// M5 pilot readout: trail, off route, delay and arrival error
+// R5.6 the robots current go to target
+
 import { phoneDotsFor } from "@/lib/spatial/phoneDots";
 // turns the live phones into 3d dots
 
@@ -68,11 +77,16 @@ import { supabaseBrowser } from "@/lib/spatial/supabaseBrowser";
 import { runProblemMessage } from "@/lib/spatial/runMessages";
 // R11.1 messages for when Starting or Stopping a run fails
 
+import AboutFooter from "@/components/ui/about-footer";
+
 // IMPORTS end ----------------------------------------------------------------
 
 // SETTINGS -------------------------------------------------------------------
 
 const MAP_VERSION_ID = ACTIVE_MAP.mapVersionId;
+
+const TONE_CLASS: Record<Tone, string> = { good: "text-lime-300", warn: "text-yellow-300", bad: "text-red-300", none: "text-purple-200" };
+// M5 readout colors: fine, watch, problem, no data
 // the room set in lib/spatial/activeMap.ts
 
 const AUTO = "auto";
@@ -126,6 +140,9 @@ export default function LivePage() {
   const [robotStartId, setRobotStartId] = useState<string | null>(null);
   // R9.2 the node the robot route starts from
 
+  const [liveRobotTarget, setLiveRobotTarget] = useState<RobotTarget | null>(null);
+  // R5.6 where the operator sent the robot, null when it has no target
+
   const [runIsActive, setRunIsActive] = useState(false);
   // R12.3 true between Start and Stop
 
@@ -143,6 +160,13 @@ export default function LivePage() {
   // R11.1 why Start and Stop failed
 
   const [databaseCounts, setDatabaseCounts] = useState<CaptureCounts | null>(null);
+
+  const [runStartedAt, setRunStartedAt] = useState<string | null>(null);
+  // M5 when Start run was pressed; the trail starts here and stays on screen after Stop run
+
+  const [plannedRobotRoute, setPlannedRobotRoute] = useState<{ key: string; points: Xz[] } | null>(null);
+  // M5 the robot route as planned when the target was set
+  // off route is measured against this one, because the live route is re-planned from the robot's spot as it walks
   // R11.1 the counts the database has for this current run
   // it is null until the first answer
 
@@ -415,7 +439,95 @@ export default function LivePage() {
     distance(robotDestinationNode.position, robotSpot) <= ARRIVED_M;
   // same arrival rule as the visitor
 
+  const robotIdForLiveTarget = robotPhone === null ? null : robotPhone.deviceId;
+  // R5.6 the robot phone we ask about
+
+  useEffect(() => {
+    // R5.6 asks for the robots go to target every 3 seconds
+
+    if (robotIdForLiveTarget === null) {
+
+      return;
+
+    }
+    // no robot phone sonothing to ask
+
+    const robotIdToAsk = robotIdForLiveTarget;
+
+    async function readLiveRobotTarget() {
+
+      const liveTargetResponse = await fetch("/api/robot-commands?device_id=" + encodeURIComponent(robotIdToAsk) + "&map_version_id=" + MAP_VERSION_ID);
+      // the public route for the live map
+
+      if (!liveTargetResponse.ok) {
+
+        return;
+
+      }
+      // try again
+
+      const liveTargetAnswer = await liveTargetResponse.json();
+
+      setLiveRobotTarget(liveTargetAnswer.command ?? null);
+      // null after the robot arrives
+
+      if (liveTargetAnswer.command) {
+
+        setRobotDestinationId(liveTargetAnswer.command.destination_id);
+        // the robot route follows the operators target
+
+      }
+    }
+
+    void readLiveRobotTarget();
+    // ask once
+
+    const liveTargetTimer = setInterval(readLiveRobotTarget, 3000);
+    // then ask every 3 seconds
+
+    return () => clearInterval(liveTargetTimer);
+    // stop asking when the page is closed
+
+  }, [robotIdForLiveTarget]);
+
   // Robot route end ------------------
+
+  // Robot trail readout --------------
+  // M5 pilot readout: trail of saved samples, off route, delay, arrival error
+
+  const planKey = liveRobotTarget !== null ? "target:" + liveRobotTarget.test_point_id + "@" + liveRobotTarget.issued_at : robotDestinationId !== "" ? "destination:" + robotDestinationId : null;
+  // one plan per operator target, or per robot destination picked by hand
+
+  const routeIsForThisTarget = robotRoute.route !== null && robotRoute.route.status === "valid" && robotRoute.route.destination_id === robotDestinationId;
+  // skip the old route that stays on screen until the new one arrives
+
+  if (planKey !== null && routeIsForThisTarget && robotRoutePoints.length >= 2 && (plannedRobotRoute === null || plannedRobotRoute.key !== planKey)) {
+
+    setPlannedRobotRoute({ key: planKey, points: robotRoutePoints });
+    // keep the first route for this target
+
+  }
+
+  const trailSince = trailStart(runStartedAt, liveRobotTarget === null ? null : liveRobotTarget.issued_at);
+  // from Start run, or from when the operator sent the target
+
+  const robotTrail = useRobotTrail(MAP_VERSION_ID, robotPhone === null ? null : robotPhone.deviceId, trailSince, runIsActive || liveRobotTarget !== null);
+  // reads the database every 2 s while a run or a target is active
+
+  const robotOffRoute = offRoute(robotSpot, plannedRobotRoute === null ? [] : plannedRobotRoute.points);
+  // how far the robot's newest spot is from the planned route
+
+  const newestRobotPose = robotPhone === null ? null : robotPhone.latestPosition;
+  const latestDelay = newestRobotPose === null ? null : delaySeconds(newestRobotPose);
+  const medianDelay = medianDelaySeconds(robotTrail.trail);
+  // phone to server time for the newest sample, and the median over the trail
+
+  const arrivalLine = describeArrival(robotTrail.arrival);
+  // the server's error against the tape mark for the newest finished try
+
+  const showRobotReadout = robotPhone !== null && (runIsActive || runStartedAt !== null || liveRobotTarget !== null);
+
+  // Robot trail readout end ----------
 
   // Live capture ---------------------
 
@@ -514,6 +626,8 @@ export default function LivePage() {
       }
 
       setActiveRunId(startAnswer.run_id);
+      setRunStartedAt(new Date().toISOString());
+      // M5 a new run starts a new trail
       setDatabaseCounts(null);
       setCaptureCounts(EMPTY_COUNTS);
       setLastCountedSampleId(newestRobotSampleId);
@@ -648,8 +762,8 @@ export default function LivePage() {
 
   return (
 
-    <div className="min-h-screen w-full bg-purple-950 text-white">
-    {/* SFSU purple for the background */}
+    <div className="min-h-screen w-full bg-[#0b1220] text-white">
+    {/* the site's navy background */}
 
     <main className={"mx-auto w-full p-4 " + (viewMode === "3d" ? "max-w-6xl" : "max-w-3xl")}>
     {/* wide page so the 3d viewer has some room */}
@@ -709,16 +823,42 @@ export default function LivePage() {
                               </span>
                               {/* Noah's run api */}
 
+                              {liveRobotTarget && <span className="font-semibold text-orange-300">Robot going to {liveRobotTarget.test_point_label}</span>}
+
                               {runProblemText && <span role="alert" className="font-medium text-red-300">{runProblemText}</span>}
                               {/* R11.1, why Start or Stop failed */}
 
                           </div>
 
+                      {showRobotReadout && (
+                        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-sm" aria-live="polite">
+                          {/* M5 pilot readout for the simulated robot */}
+
+                          <span>
+                            <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: TRAIL_COLOR }} />
+                            Trail <span className="font-semibold">{robotTrail.trail.length}</span> samples · {formatMeters(walkedMeters(robotTrail.trail))} walked
+                          </span>
+
+                          <span className={robotOffRoute === null ? TONE_CLASS.none : robotOffRoute.isOff ? TONE_CLASS.bad : TONE_CLASS.good}>
+                            {robotOffRoute === null ? "Off route: no planned route yet" : robotOffRoute.isOff ? "Off route by " + robotOffRoute.distance_m.toFixed(2) + " m" : "On route (" + robotOffRoute.distance_m.toFixed(2) + " m from it)"}
+                          </span>
+
+                          <span className={TONE_CLASS[delayTone(latestDelay)]}>
+                            Delay {latestDelay === null ? "n/a" : latestDelay.toFixed(1) + " s"}{medianDelay === null ? "" : " (median " + medianDelay.toFixed(1) + " s)"}
+                          </span>
+
+                          <span className={TONE_CLASS[arrivalLine.tone]}>Arrival: {arrivalLine.text}</span>
+
+                          {robotTrail.error && <span role="alert" className="text-red-300">Could not read the trail: {robotTrail.error}</span>}
+
+                        </div>
+                      )}
+
                       {viewMode === "3d" && (
                       // 3d tab
 
                           <div className="h-[75vh] w-full overflow-hidden rounded">
-                              <RoutePlanner phoneDots={shownPhoneDots} robotOnly={robotOnlyIsOn} robotRouteSteps={robotRoute.route ? robotRoute.route.steps : undefined} capturingDeviceId={captureStatus.isCapturing && robotPhone !== null ? robotPhone.deviceId : null} />
+                              <RoutePlanner phoneDots={shownPhoneDots} robotOnly={robotOnlyIsOn} robotRouteSteps={robotRoute.route ? robotRoute.route.steps : undefined} capturingDeviceId={captureStatus.isCapturing && robotPhone !== null ? robotPhone.deviceId : null} trailPoints={robotTrail.trail} />
                           </div>
                         
                       )}
@@ -777,6 +917,8 @@ export default function LivePage() {
                                   
                                   capturingDeviceId={captureStatus.isCapturing && robotPhone !== null ? robotPhone.deviceId : null}
 
+                                  trailPoints={robotTrail.trail}
+
                                 />
                       
                               )}
@@ -798,6 +940,8 @@ export default function LivePage() {
                                 {!robotOnlyIsOn && <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "deepskyblue" }} />Visitor phone</span>}
 
                                 <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "orange" }} />Simulated robot</span>
+
+                                <span><span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ backgroundColor: TRAIL_COLOR }} />Robot trail (saved samples)</span>
 
                                 
                               </div>
@@ -885,6 +1029,7 @@ export default function LivePage() {
                     )}
 
                 </main>
+                <AboutFooter />
                 </div>
       
   );

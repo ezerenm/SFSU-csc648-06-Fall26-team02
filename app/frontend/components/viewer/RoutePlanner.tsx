@@ -8,6 +8,7 @@ import SceneViewer, { type ModelStatus } from './SceneViewer';
 // 3d viewer
 
 import type { PhoneDot } from '@/lib/spatial/phoneDots';
+import type { Xz } from '@/lib/spatial/liveRoute';
 // one dot per live phone
 
 import type { Profile, RouteRequest, RouteResponse, RouteStep} from '@/lib/spatial/contracts';
@@ -60,6 +61,9 @@ type RoutePlannerProps = {
     // the simulated robot's route from /live
 
     capturingDeviceId?: string | null;
+
+    trailPoints?: Xz[];
+    // M5 the robot phone's saved samples during the run
     // R12.3 phone capturing during a run from /live
 
     robotOnly?: boolean;
@@ -67,7 +71,7 @@ type RoutePlannerProps = {
 
 };
 
-export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDeviceId, robotOnly }: RoutePlannerProps) {
+export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDeviceId, robotOnly, trailPoints }: RoutePlannerProps) {
     // viewer screen is here
 
     // Memory -------------------------
@@ -269,6 +273,8 @@ export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDevi
 
                 capturingDeviceId={capturingDeviceId}
 
+                trailPoints={trailPoints}
+
                 />
             </div>
 
@@ -281,7 +287,7 @@ export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDevi
 
                 onClick={() => setOpenMenu(true)}
 
-                className={`absolute left-4 top-4 z-20 rounded-lg bg-purple-900/80 p-3 shadow-lg backdrop-blur md:hidden ${openMenu ? 'hidden' : ''}`}
+                className={`absolute left-4 top-4 z-20 rounded-lg bg-[#0f1a2e]/90 p-3 shadow-lg backdrop-blur md:hidden ${openMenu ? 'hidden' : ''}`}
             >
 
                 {/*hamburger button for phone users*/}
@@ -291,7 +297,7 @@ export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDevi
                 {/*the three white bars for hamburger menu*/}
             </button>
 
-            <aside className={`absolute inset-y-0 left-0 z-10 w-full max-w-xs flex-col gap-4 overflow-y-auto bg-purple-900/80 p-5 text-sm text-white shadow-2xl backdrop-blur-md md:flex ${openMenu ? 'flex' : 'hidden'}`}>
+            <aside className={`absolute inset-y-0 left-0 z-10 w-full max-w-xs flex-col gap-4 overflow-y-auto bg-[#0f1a2e]/90 p-5 text-sm text-white shadow-2xl backdrop-blur-md md:flex ${openMenu ? 'flex' : 'hidden'}`}>
             {/*purple panel, opaciity set a little lower, blurs content behind it. Hidden on phones unless openMenu*/}
 
                 <div className="flex items-start justify-between">

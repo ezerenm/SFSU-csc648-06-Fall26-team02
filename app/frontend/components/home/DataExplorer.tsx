@@ -32,10 +32,10 @@ const fmt = (n: number) => n.toFixed(2);
 const label = (s: string) => s.replaceAll("_", " ");
 const th = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 const td = "px-3 py-2 align-top text-sm";
-const card = "rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950";
-const field = "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
+const card = "rounded-lg border border-zinc-200 bg-white dark:border-[#1b2a40] dark:bg-[#0f1a2e]";
+const field = "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-[#2a3d5a] dark:bg-[#0b1220]";
 
-export default function HomeExplorer() {
+export default function DataExplorer() {
   const [graphs, setGraphs] = useState<Record<string, Loaded<GraphResponse>>>({});
   const [mapId, setMapId] = useState<string>(MAPS[0].id);
 
@@ -196,7 +196,7 @@ function AttemptSearch({ testPoints }: { testPoints: GraphResponse["test_points"
           <input className={field} type="search" maxLength={120} placeholder="e.g. TP3"
             value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} />
         </label>
-        <button type="submit" className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Search</button>
+        <button type="submit" className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-[#1f5bff] dark:text-white dark:hover:bg-[#1648cc]">Search</button>
         <button type="button" className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700"
           onClick={() => apply(EMPTY_FORM)}>Reset</button>
       </form>
