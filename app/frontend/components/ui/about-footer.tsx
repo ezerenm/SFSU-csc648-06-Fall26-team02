@@ -18,8 +18,8 @@ export default function AboutFooter() {
       </p>
       <p className={aboutStyles}>
         See the API Documentation&nbsp;
-        <a href="/api-docs/index.html" className="text-[#1f5bff] underline hover:no-underline dark:text-[#6b9bff]">
-          here
+        <a href="/api-docs/index.html" target="_blank" rel="noreferrer" className="text-[#1f5bff] underline hover:no-underline dark:text-[#6b9bff]">
+          here<span className="sr-only"> (opens in a new tab)</span>
         </a>
         !
       </p>

@@ -188,7 +188,7 @@ export default function LiveMap({ graph, phones, nowMs, routePoints, robotRouteP
     return (
 
         <svg
-            viewBox={"0 0 " + mapWidth + " " + mapHeight} className="w-full rounded-lg border border-white/20 bg-purple-900/80"
+            viewBox={"0 0 " + mapWidth + " " + mapHeight} className="w-full rounded-lg border border-white/20 bg-[#0f1a2e]/90"
             style={{ aspectRatio: mapWidth + " / " + mapHeight }} overflow = "visible" role="img" aria-label="Top down map including live phone positions"
         >
         {/* one unit in viewBox is equal to one meter */}

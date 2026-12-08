@@ -762,8 +762,8 @@ export default function LivePage() {
 
   return (
 
-    <div className="min-h-screen w-full bg-purple-950 text-white">
-    {/* SFSU purple for the background */}
+    <div className="min-h-screen w-full bg-[#0b1220] text-white">
+    {/* the site's navy background */}
 
     <main className={"mx-auto w-full p-4 " + (viewMode === "3d" ? "max-w-6xl" : "max-w-3xl")}>
     {/* wide page so the 3d viewer has some room */}
