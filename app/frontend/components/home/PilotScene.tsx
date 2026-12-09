@@ -2,7 +2,7 @@
 
 // Home page 3D view of the pilot room: the SEIC 210 scan cut at 1.6 m (a dollhouse view, so
 // the ceiling never hides the room), the paths, one pillar per test point in its health color,
-// and the simulated robot walking its TP1 to TP5 loop and pausing at every mark.
+// and the simulated robot walking its A to D corner loop and pausing at every mark.
 // Loaded with next/dynamic (ssr: false) from Hero, so three.js stays out of the first paint.
 
 import { useEffect, useRef } from "react";
@@ -19,7 +19,7 @@ const CUT_HEIGHT_M = 1.6;
 const CENTER = new THREE.Vector3(1.0, FLOOR_Y, 2.4);
 
 type Props = {
-  /** Health color per test point short name ("TP2"); missing points are gray. */
+  /** Health color per test point short name ("B"); missing points are gray. */
   colors: Record<string, HealthColor>;
   /** No auto turn and no walking robot when the visitor prefers reduced motion. */
   reducedMotion: boolean;

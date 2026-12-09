@@ -10,7 +10,7 @@ type Props = {
   accessToken: string;
 };
 
-const button = "rounded-md px-2.5 py-1 text-xs font-semibold disabled:opacity-40";
+const button = "cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold shadow-sm transition hover:brightness-110 hover:ring-2 hover:ring-white/70 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:ring-0";
 
 // One row per path segment with the operator's buttons (R8.1, R8.2, R17.1).
 // The list updates from the graph poll, so it shows what the database says, not what was clicked.
@@ -56,7 +56,7 @@ export default function SegmentPanel({ segments, nodeName, accessToken }: Props)
                 </span>
               </div>
               <p className="text-xs text-purple-200">
-                {nodeName(segment.start_node_id)} to {nodeName(segment.end_node_id)} . {segment.distance_m.toFixed(1)} m
+                {nodeName(segment.start_node_id)} to {nodeName(segment.end_node_id)} | {segment.distance_m.toFixed(1)} m
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {closed

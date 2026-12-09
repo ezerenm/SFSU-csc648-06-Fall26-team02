@@ -305,6 +305,7 @@ export default function RoutePlanner({ phoneDots, robotRouteSteps, capturingDevi
                     <div>
                         <h1 className="text-lg font-semibold">Route Planner</h1>
                         <p className="text-xs text-purple-200">{subtitle}</p>
+                        <p className="mt-1 text-xs text-purple-200">3D view: drag to rotate, right-drag to pan, scroll to zoom.</p>
                         {scanNote && <p className="mt-1 text-xs text-yellow-200">{scanNote}</p>}
                         {rerouteNotice && <p role="status" className="mt-1 text-xs font-medium text-orange-300">Last path change: {rerouteNotice}.{route ? ' Route recalculated.' : ''}</p>}
                     </div>

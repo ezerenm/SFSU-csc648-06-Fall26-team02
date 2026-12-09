@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
 import AboutFooter from '@/components/ui/about-footer';
-import { profileSlug, TEAM_PHOTOS } from '@/components/team/teamPhotos';
+import { profileSlug, TEAM_PHOTO_POSITION, TEAM_PHOTOS } from '@/components/team/teamPhotos';
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "About the team" };
@@ -41,7 +41,7 @@ export default async function AboutPage() {
                 <div key={m.id} className="flex items-center gap-4 rounded-xl border border-[#1b2a40] bg-[#0f1a2e] p-6">
                   <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#22344d] bg-[#16243d]">
                     {photo
-                      ? <Image src={photo} alt={'Photo of ' + m.name} fill sizes="64px" className="object-cover" />
+                      ? <Image src={photo} alt={'Photo of ' + m.name} fill sizes="64px" className="object-cover" style={{ objectPosition: TEAM_PHOTO_POSITION[slug] }} />
                       : <span className="grid h-full place-items-center text-xl font-bold text-[#a9c4ff]">{m.name[0]}</span>}
                   </span>
                   <div>

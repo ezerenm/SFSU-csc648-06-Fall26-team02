@@ -42,7 +42,7 @@ export default function Hero({ points }: { points: PilotPoint[] }) {
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-8 text-[#44546a] dark:text-[#9fb0c6]">
           SpatialOS tests Niantic&apos;s visual positioning at tape-measured points in a real room. A phone
-          stands in for a delivery robot, so the robot that comes later knows where it can rely on its
+          stands in for a robot, so the robot that comes later knows where it can rely on its
           position, and where it can&apos;t.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
@@ -57,7 +57,7 @@ export default function Hero({ points }: { points: PilotPoint[] }) {
 
       <figure className="overflow-hidden rounded-xl border border-[#c9d4e0] bg-linear-to-b from-[#16243d] to-[#0b1220] shadow-xl shadow-[#345598]/20 dark:border-[#22344d]">
         <div className="aspect-[4/3] w-full" role="img"
-          aria-label="3D model of room SEIC 210 cut at waist height. Six test points stand as pillars in their health color, and an orange simulated robot walks its loop from TP1 to TP5, pausing at each mark.">
+          aria-label="3D model of room SEIC 210 cut at waist height. Four corner test points, A to D, stand as pillars in their health color, and an orange simulated robot walks its loop from A to D, pausing at each mark.">
           <PilotScene colors={colors} reducedMotion={reduced} />
         </div>
         <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#22344d] px-4 py-3 text-xs text-[#c3cfdd]">
