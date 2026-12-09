@@ -7,7 +7,7 @@
 | Item | Link |
 |---|---|
 | **Production site** | <https://sfsu-csc648-06-fall26-team02.vercel.app> (deployed from `main`, kept live for grading) |
-| **Presentation slides** | Added to this folder by the team lead after Demo Day |
+| **Presentation slides** | [CSC648-848 Section 06 Milestone5 Team02 Slides.pdf](CSC648-848%20Section%2006%20Milestone5%20Team02%20Slides.pdf) (18 slides, as presented; results slide is the 11:40 AM snapshot) |
 | **Health data (live)** | [`/health`](https://sfsu-csc648-06-fall26-team02.vercel.app/health) and `GET /api/health?map_version_id=c2000000-0000-4000-8000-000000000001` |
 | **Robot command API** | [ROBOT_COMMAND_API.md](ROBOT_COMMAND_API.md) |
 | **Previous milestone** | [Milestone 4](../M4) |
