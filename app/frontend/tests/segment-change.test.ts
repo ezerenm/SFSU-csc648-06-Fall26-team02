@@ -29,6 +29,6 @@ test("only the four actions are accepted", () => {
 });
 
 test("segment state reads in plain words", () => {
-  assert.equal(describeSegmentState(open), "Open . robots allowed");
-  assert.equal(describeSegmentState({ availability: "closed", robot_access: "restricted" }), "Closed . humans only");
+  assert.equal(describeSegmentState(open), "Open | Robots allowed");
+  assert.equal(describeSegmentState({ availability: "closed", robot_access: "restricted" }), "Closed | Humans only");
 });
