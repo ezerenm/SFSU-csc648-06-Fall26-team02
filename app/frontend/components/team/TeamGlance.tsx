@@ -5,7 +5,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { profileSlug, TEAM_PHOTOS } from "./teamPhotos";
+import { profileSlug, TEAM_PHOTO_POSITION, TEAM_PHOTOS } from "./teamPhotos";
 
 type Member = { id: number; name: string; role: string };
 
@@ -35,7 +35,7 @@ export default function TeamGlance() {
               className="group flex h-full flex-col items-center rounded-xl border border-[#1b2a40] bg-[#0f1a2e] p-4 text-center transition hover:-translate-y-0.5 hover:border-[#a9c4ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f5bff]">
               <span className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-[#22344d] bg-[#16243d] group-hover:border-[#a9c4ff]">
                 {photo
-                  ? <Image src={photo} alt="" fill sizes="64px" className="object-cover" />
+                  ? <Image src={photo} alt="" fill sizes="64px" className="object-cover" style={{ objectPosition: TEAM_PHOTO_POSITION[slug] }} />
                   : <span className="grid h-full place-items-center text-xl font-bold text-[#a9c4ff]">{member.name[0]}</span>}
               </span>
               <span className="mt-3 font-semibold text-[#e6edf6]">{member.name}</span>

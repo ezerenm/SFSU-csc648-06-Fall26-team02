@@ -44,27 +44,27 @@ CSC 648/848 Software Engineering · San Francisco State University · Section 06
 
 Indoor robots and indoor navigation apps depend on one thing: **knowing exactly where the device is**. GPS does not work well inside buildings, so phones and robots use visual positioning instead. They compare what the camera sees with a 3D scan of the room. That works well in some spots and badly in others (near blank walls, in poor light, in crowded areas), and site operators usually have no way to see where it fails.
 
-SpatialOS is a web platform that answers that question for one real SFSU room, **HSS 349**:
+SpatialOS is a web platform that answers that question for real SFSU rooms: **HSS 349** (M2 to M4) and **SEIC 210** (the M5 pilot and Demo Day room):
 
 - **Shared map.** The room is scanned with Niantic Scaniverse. The scan becomes both a 3D model in the browser and a Niantic VPS (Visual Positioning System) map that iPhones localize against.
 - **Live position.** An iPhone app localizes with Niantic VPS and streams its position and tracking status to a live web map twice per second.
 - **Shared routes.** People and a **simulated robot** share one route graph. A real iPhone acts as the robot proxy; there is no physical robot. Each gets the shortest route it is allowed to take, and routes are recalculated live when an operator closes a path or restricts it to humans.
 - **Localization reliability.** Localization attempts are recorded at fixed **test points**. Each test point gets a green, yellow, red or gray health rating, and **Gemini** writes a plain-language summary in which every number is checked against the data.
 
-After the M3 review the main focus of the project is **localization data and accuracy**. Navigation is the tool that drives the data collection runs.
+After the M3 review the main focus of the project is **localization data and accuracy**. Navigation is the tool that drives the data collection runs. For M5 the instructor framed it as a **pilot test**: where can a future delivery robot trust its VPS position indoors?
 
 ## Key concepts
 
 | Term | Meaning |
 |---|---|
-| **Site** | A real place we scanned. The demo site is SFSU HSS 349. |
-| **Map version** | One scan of a site (current: `HSS349-v3`). Everything else is stored against a map version. |
+| **Site** | A real place we scanned. Both SFSU rooms belong to one demo site, so roles carry over. |
+| **Map version** | One scan of a site (current: `SEIC210-v1`; earlier data on `HSS349-v3`). Everything else is stored against a map version. |
 | **Graph node** | A named point on the map, for example *Door* or *Front of Room*. |
 | **Path segment** | A walkable connection between two nodes. Each has an **availability** (open or closed) and a **robot access** (allowed or humans only). |
 | **Destination** | A node a person or the simulated robot can be routed to. |
 | **Route** | The shortest path over the segments a person or the robot may use, computed with our own Dijkstra implementation. |
 | **Pose sample** | One position and tracking status sent by the phone (about every 0.5 s). |
-| **Test point** | A marked spot in the room where localization is tested (5 in HSS 349). |
+| **Test point** | A taped floor mark where localization is tested (4 corners A to D in SEIC 210). |
 | **Localization attempt** | One try to localize at a test point: success or a failure type (timeout, tracking loss, map mismatch, and so on), latency, and measured error in meters. |
 | **Run** | A data collection session for one phone on one map; poses and attempts inside its time window are linked to it. |
 | **Health** | The rating of one test point from its attempts: success rate, median latency and median error. |
@@ -76,7 +76,7 @@ After the M3 review the main focus of the project is **localization data and acc
 ```mermaid
 flowchart LR
     subgraph Capture["Scan (once per map version)"]
-        SV["Niantic Scaniverse<br/>scan of HSS 349"]
+        SV["Niantic Scaniverse<br/>scan of the room"]
     end
 
     subgraph Niantic["Niantic Spatial"]
@@ -123,7 +123,7 @@ sequenceDiagram
     participant L as /live map
     participant O as /operator
 
-    P->>N: Localize against the HSS 349 map
+    P->>N: Localize against the room's VPS map
     N-->>P: Pose in the map frame
     loop About every 0.5 s
         P->>A: POST /api/poses (position, tracking status)
@@ -142,7 +142,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    T["Attempts at<br/>5 test points"] --> H["Health per test point<br/>success rate, median latency,<br/>median error"]
+    T["Attempts at<br/>each test point"] --> H["Health per test point<br/>success rate, median latency,<br/>median error"]
     H --> C{"Rating rules<br/>(Data Definitions 1.14)"}
     C --> G["Green: 80%+ success,<br/>median error 1 m or less"]
     C --> Y["Yellow: everything else"]
@@ -154,7 +154,7 @@ flowchart LR
 
 ## Who uses it
 
-Every account gets one role per site. A new sign-up is a **visitor** on the HSS 349 demo site; an administrator can change it.
+Every account gets one role per site. A new sign-up is a **visitor** on the demo site; an administrator can change it.
 
 | Role | Can do |
 |---|---|
@@ -184,18 +184,16 @@ The full frozen Priority 1 list (51 items) is in [M3 Appendix I](milestones/M3).
 
 ## Project status
 
-As of release #117 (November 22, 2026), from the [M4 report](milestones/M4):
+**Release v1.0** is on `main` (December 8, 2026, Demo Day). Full results are in the [M5 README](milestones/M5).
 
 | Measure | Result |
 |---|---|
-| Unit tests | **184 passing** (171 Node test runner, 13 Vitest) |
-| Coverage | **95.55% lines**, 93.85% functions, 92.67% statements |
-| Integration tests | 37 of 38 cases run, **0 failures** |
-| Priority 1 features exercised | **48 of 51 (94.1%)**: 42 full, 6 partial |
-| Bugs logged and closed | 21, each linked to its fix commit |
-| Public functions documented | 64 of 75 (85.3%), published as HTML |
-
-**Next (M5):** localization data at all 5 test points, health charts, the operator failure page, and the robot mode on the phone. See the [M5 plan](milestones/M5).
+| Unit tests | **231 passing** (218 Node test runner, 13 Vitest), up from 184 at M4 |
+| Coverage | **96.28% lines**, 89.93% branches, 95.20% functions |
+| Integration tests (M4) | 37 of 38 cases run, **0 failures** |
+| Priority 1 gaps from M4 | 5 of 7 closed (attempt logging, runs, health charts, robot Go to, both phones); 2 partial |
+| SEIC 210 pilot data | **45 attempts** at 4 corners, 7 localized (16%), median error 1.3 to 1.4 m at C and D |
+| Bugs logged and closed (M4) | 21, each linked to its fix commit |
 
 ## Pages and APIs
 
@@ -256,7 +254,7 @@ SFSU-csc648-06-Fall26-team02/
 │   │   ├── lib/spatial/         Domain logic: health, segments, live start, robot, runs
 │   │   ├── lib/spatial/server/  Server only: Supabase adapter, Gemini, validation, auth
 │   │   ├── tests/               Node unit tests
-│   │   └── public/models/       HSS 349 scan (.glb, .spz)
+│   │   └── public/models/       HSS 349 and SEIC 210 scans (.glb, .spz)
 │   ├── backend/
 │   │   ├── schema.sql           M0 baseline
 │   │   ├── migrations/          Ordered, apply-once schema changes

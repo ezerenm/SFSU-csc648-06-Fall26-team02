@@ -8,7 +8,7 @@ const STATUS_TEXT: Record<HealthColor, string> = {
 const meters = (m: number | null) => (m === null ? "n/a" : m.toFixed(2) + " m");
 const seconds = (ms: number | null) => (ms === null ? "n/a" : (ms / 1000).toFixed(1) + " s");
 
-/** Live pilot numbers, one card per test point (3 by 2 on wide screens). */
+/** Live pilot numbers, one card per corner test point (4 across on wide screens). */
 export default function PilotResults({ points, loaded, error }: { points: PilotPoint[]; loaded: boolean; error: string | null }) {
   const cards: PilotPoint[] = points.length > 0 ? points : SEIC210_POINTS.map((p) => ({
     test_point_id: p.test_point_id, ...splitLabel(p.label), status: "gray", attempts: 0, successes: 0,
@@ -33,7 +33,7 @@ export default function PilotResults({ points, loaded, error }: { points: PilotP
         </Link>
       </div>
 
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((p) => (
           <li key={p.test_point_id} className="rounded-xl border border-[#d5dee8] bg-white p-5 shadow-sm dark:border-[#1b2a40] dark:bg-[#0f1a2e]">
             <div className="flex items-start justify-between gap-3">

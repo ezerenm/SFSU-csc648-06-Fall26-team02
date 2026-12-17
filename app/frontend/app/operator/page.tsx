@@ -74,7 +74,7 @@ export default function OperatorPage() {
       <main className="mx-auto w-full max-w-6xl p-4">
         <h1 className="text-xl font-semibold">Operator</h1>
         <p className="text-xs text-purple-200">
-          {graph ? graph.site.name + " . " + graph.map_version.version_label
+          {graph ? graph.site.name + " | " + graph.map_version.version_label
             : graphError ? "Couldn't load the map: " + graphError : "Loading map..."}
         </p>
         {liveError && <p className="mt-2 text-sm text-red-300">Could not read live data: {liveError}</p>}

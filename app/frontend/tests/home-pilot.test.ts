@@ -11,6 +11,7 @@ const result = (fields: Record<string, unknown>) => ({
 });
 
 test("splitLabel separates the TP number from its name", () => {
+  assert.deepEqual(splitLabel("B Front left"), { short: "B", name: "Front left" });
   assert.deepEqual(splitLabel("TP2 Back middle"), { short: "TP2", name: "Back middle" });
   assert.deepEqual(splitLabel("Door"), { short: "Door", name: "" });
 });

@@ -8,7 +8,7 @@ export type HealthColor = "green" | "yellow" | "red" | "gray";
 /** One test point as the home page shows it. */
 export type PilotPoint = {
   test_point_id: string;
-  /** "TP2" */
+  /** "B" (or "TP2" on older maps) */
   short: string;
   /** "Back middle" */
   name: string;
@@ -28,16 +28,14 @@ export const HEALTH_HEX: Record<HealthColor, string> = {
 export const ROBOT_HEX = "#f2662d";
 
 /**
- * Decorative copy of the SEIC 210 v1 test points (world frame, meters), from
- * 202612020001_seic210_v1_map.sql. The live pages read the real graph from the database.
+ * Decorative copy of the SEIC 210 v1 corner test points A to D (world frame, meters), from
+ * 202612020001_seic210_v1_map.sql and 202612080001_seic210_corner_points.sql. The live pages read the real graph from the database.
  */
 export const SEIC210_POINTS: readonly (Xz & { test_point_id: string; label: string })[] = [
-  { test_point_id: "c6000000-0000-4000-8000-000000000001", label: "TP1 Door", x_m: -3.4, z_m: -1.0 },
-  { test_point_id: "c6000000-0000-4000-8000-000000000002", label: "TP2 Back middle", x_m: -1.45, z_m: 3.7 },
-  { test_point_id: "c6000000-0000-4000-8000-000000000003", label: "TP3 Back left", x_m: 0.7, z_m: 7.1 },
-  { test_point_id: "c6000000-0000-4000-8000-000000000004", label: "TP4 Front left", x_m: 5.45, z_m: 4.5 },
-  { test_point_id: "c6000000-0000-4000-8000-000000000005", label: "TP5 Front right", x_m: 3.9, z_m: -2.0 },
-  { test_point_id: "c6000000-0000-4000-8000-000000000006", label: "TP6 Center", x_m: 1.3, z_m: 1.9 },
+  { test_point_id: "c6000000-0000-4000-8000-000000000005", label: "A Front right", x_m: 3.9, z_m: -2.0 },
+  { test_point_id: "c6000000-0000-4000-8000-000000000004", label: "B Front left", x_m: 5.45, z_m: 4.5 },
+  { test_point_id: "c6000000-0000-4000-8000-000000000003", label: "C Back left", x_m: 0.7, z_m: 7.1 },
+  { test_point_id: "c6000000-0000-4000-8000-000000000001", label: "D Door", x_m: -3.4, z_m: -1.0 },
 ];
 
 /** Every path segment of SEIC 210 v1 as a polyline (same geometry as the migration). */
@@ -53,23 +51,23 @@ export const SEIC210_PATHS: readonly Xz[][] = [
   [{ x_m: -3.4, z_m: -1.0 }, { x_m: -2.25, z_m: -1.8 }, { x_m: 2.55, z_m: -2.85 }, { x_m: 3.9, z_m: -2.0 }],
 ];
 
-/** The robot's pilot loop: TP1, TP2, TP3, TP4, TP5 and back to TP1. Stops are the test points. */
+/** The robot's pilot loop around the corners: A, B, C, D and back to A. Stops are the test points. */
 export const ROBOT_LOOP: readonly { stop: string | null; at: Xz }[] = [
-  { stop: "TP1", at: { x_m: -3.4, z_m: -1.0 } },
-  { stop: null, at: { x_m: -1.85, z_m: 1.8 } },
-  { stop: "TP2", at: { x_m: -1.45, z_m: 3.7 } },
-  { stop: "TP3", at: { x_m: 0.7, z_m: 7.1 } },
-  { stop: null, at: { x_m: 2.75, z_m: 6.75 } },
-  { stop: "TP4", at: { x_m: 5.45, z_m: 4.5 } },
+  { stop: "A", at: { x_m: 3.9, z_m: -2.0 } },
   { stop: null, at: { x_m: 4.5, z_m: -1.1 } },
-  { stop: "TP5", at: { x_m: 3.9, z_m: -2.0 } },
-  { stop: null, at: { x_m: 2.55, z_m: -2.85 } },
+  { stop: "B", at: { x_m: 5.45, z_m: 4.5 } },
+  { stop: null, at: { x_m: 2.75, z_m: 6.75 } },
+  { stop: "C", at: { x_m: 0.7, z_m: 7.1 } },
+  { stop: null, at: { x_m: -1.45, z_m: 3.7 } },
+  { stop: null, at: { x_m: -1.85, z_m: 1.8 } },
+  { stop: "D", at: { x_m: -3.4, z_m: -1.0 } },
   { stop: null, at: { x_m: -2.25, z_m: -1.8 } },
+  { stop: null, at: { x_m: 2.55, z_m: -2.85 } },
 ];
 
-/** "TP2 Back middle" to { short: "TP2", name: "Back middle" }. */
+/** "B Front left" to { short: "B", name: "Front left" }; older "TP2 Back middle" labels work too. */
 export function splitLabel(label: string): { short: string; name: string } {
-  const match = /^(TP\d+)\s*(.*)$/.exec(label.trim());
+  const match = /^(TP\d+|[A-Z])\s+(.*)$/.exec(label.trim());
   return match ? { short: match[1], name: match[2] } : { short: label, name: "" };
 }
 
